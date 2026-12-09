@@ -9,12 +9,18 @@ import 'package:tickora/features/watchlist/presentation/bloc/watchlist_bloc.dart
 import 'package:tickora/features/watchlist/presentation/widgets/watchlist_row.dart';
 
 /// The rows of [list] in a rounded card group, reorderable by their ≡
-/// handles. Each row is keyed by its symbol, so after a move or removal
-/// every row keeps its own live price binding.
+/// handles while [isEditing]. Each row is keyed by its symbol, so after a
+/// move, a removal or switching edit mode every row keeps its own live price
+/// binding.
 class WatchlistRowsSliver extends StatelessWidget {
-  const WatchlistRowsSliver({required this.list, super.key});
+  const WatchlistRowsSliver({
+    required this.list,
+    required this.isEditing,
+    super.key,
+  });
 
   final Watchlist list;
+  final bool isEditing;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +40,9 @@ class WatchlistRowsSliver extends StatelessWidget {
           symbol: symbols[index],
           index: index,
           count: symbols.length,
+          isEditing: isEditing,
         ),
+        // Only the ≡ handles start a drag, and they exist only in edit mode.
         onReorderItem: (from, to) {
           unawaited(HapticFeedback.selectionClick());
           context.read<WatchlistBloc>().add(

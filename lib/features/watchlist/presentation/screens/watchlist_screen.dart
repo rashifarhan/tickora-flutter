@@ -25,7 +25,9 @@ class WatchlistScreen extends StatelessWidget {
     WatchlistState current,
   ) => switch ((previous, current)) {
     (final WatchlistReady p, final WatchlistReady c) =>
-      p.lists != c.lists || p.activeId != c.activeId,
+      p.lists != c.lists ||
+          p.activeId != c.activeId ||
+          p.isEditing != c.isEditing,
     _ => true,
   };
 
@@ -45,8 +47,16 @@ class WatchlistScreen extends StatelessWidget {
             onAction: () =>
                 context.read<WatchlistBloc>().add(const WatchlistStarted()),
           ),
-          WatchlistReady(active: final active?, :final lists) =>
-            WatchlistContent(lists: lists, active: active),
+          WatchlistReady(
+            active: final active?,
+            :final lists,
+            :final isEditing,
+          ) =>
+            WatchlistContent(
+              lists: lists,
+              active: active,
+              isEditing: isEditing,
+            ),
           WatchlistReady() => AppEmptyState(
             icon: Icons.bookmark_add_outlined,
             title: WatchlistStrings.noListsTitle,

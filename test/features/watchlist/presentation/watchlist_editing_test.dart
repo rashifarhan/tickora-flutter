@@ -25,10 +25,11 @@ void main() {
 
   Finder chip(String name) => find.widgetWithText(ChoiceChip, name);
 
-  Future<void> openListMenu(WidgetTester tester, String item) async {
-    await tester.tap(find.byTooltip(WatchlistStrings.listOptions));
+  /// Rename and delete live in edit mode.
+  Future<void> openListAction(WidgetTester tester, String action) async {
+    await tester.tap(find.text(WatchlistStrings.edit));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(item));
+    await tester.tap(find.text(action));
     await tester.pumpAndSettle();
   }
 
@@ -53,7 +54,7 @@ void main() {
   testWidgets('the name field validates as the user types', (tester) async {
     final app = WatchlistTestApp(lists: [core]);
     await app.pump(tester);
-    await tester.tap(find.text(WatchlistStrings.newList));
+    await tester.tap(find.byTooltip(WatchlistStrings.newList));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text(WatchlistStrings.create));
@@ -79,7 +80,7 @@ void main() {
     final app = WatchlistTestApp(lists: [core]);
     await app.pump(tester);
 
-    await openListMenu(tester, WatchlistStrings.renameList);
+    await openListAction(tester, WatchlistStrings.renameList);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller?.text,
       'Core',
@@ -98,19 +99,23 @@ void main() {
     final app = WatchlistTestApp(lists: [core, tech]);
     await app.pump(tester);
 
-    await openListMenu(tester, WatchlistStrings.deleteList);
+    await openListAction(tester, WatchlistStrings.deleteList);
     expect(find.text(WatchlistStrings.deleteTitle('Core')), findsOneWidget);
     await tester.tap(find.text(WatchlistStrings.cancel));
     await tester.pumpAndSettle();
     expect(chip('Core'), findsOneWidget);
 
-    await openListMenu(tester, WatchlistStrings.deleteList);
+    // Still editing after Cancel, so the action is still there.
+    await tester.tap(find.text(WatchlistStrings.deleteList));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(WatchlistStrings.delete));
     await tester.pumpAndSettle();
 
     expect(chip('Core'), findsNothing);
     expect(rowOrder(tester), tech.symbols);
     expect(app.store.activeId, 'tech');
+    // The neighbour opens in normal mode.
+    expect(find.text(WatchlistStrings.edit), findsOneWidget);
   });
 
   testWidgets('the picker marks added stocks and adds the selected ones', (
@@ -154,9 +159,7 @@ void main() {
     await app.pump(tester);
     expect(find.text(WatchlistStrings.emptyListTitle), findsOneWidget);
 
-    await tester.tap(
-      find.widgetWithText(OutlinedButton, WatchlistStrings.addStocks).last,
-    );
+    await tester.tap(find.text(WatchlistStrings.addStocks));
     await tester.pumpAndSettle();
 
     expect(find.text(WatchlistStrings.pickerHint), findsOneWidget);
@@ -181,6 +184,8 @@ void main() {
   ) async {
     final app = WatchlistTestApp(lists: [core]);
     await app.pump(tester);
+    await tester.tap(find.text(WatchlistStrings.edit));
+    await tester.pumpAndSettle();
     app.repository.failNextWrite = const WatchlistStorageFailure('disk full');
 
     await tester.tap(find.byTooltip(WatchlistStrings.removeStock('TCS')));

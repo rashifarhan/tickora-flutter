@@ -2,15 +2,21 @@
 ///
 /// Shared copy stays in `AppStrings`.
 abstract final class WatchlistStrings {
-  // Lists and toolbar
+  // Lists and editing
   static const String newList = 'New list';
   static const String addStocks = 'Add stocks';
-  static const String listOptions = 'List options';
+  static const String edit = 'Edit';
+  static const String done = 'Done';
+  static const String editHint = 'Remove, reorder or rename this list';
+  static const String doneHint = 'Stop editing this list';
   static const String renameList = 'Rename list';
   static const String deleteList = 'Delete list';
   static const String listsLabel = 'Your watchlists';
-  static String stockCount(int count) =>
-      count == 1 ? '1 stock' : '$count stocks';
+
+  // Column header
+  static const String columnStock = 'Stock';
+  static const String columnPrice = 'Price';
+  static const String columnChange = 'Change';
 
   // Rows
   static String removeStock(String symbol) => 'Remove $symbol from this list';
