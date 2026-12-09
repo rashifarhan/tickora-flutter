@@ -3,7 +3,7 @@ import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
 
 /// One Home section: a Fraunces title (with an optional subtitle and an
-/// optional "See all" style action) above a rounded card.
+/// optional "See all →" style action) above a rounded card.
 ///
 /// The action moves under the title when both do not fit on one line, so
 /// large text reflows instead of shrinking.
@@ -41,9 +41,11 @@ class HomeSection extends StatelessWidget {
           children: [
             _Heading(title: title, subtitle: subtitle),
             if (label != null)
-              TextButton(
+              TextButton.icon(
                 onPressed: onAction,
-                child: Text(label, semanticsLabel: actionSemanticLabel),
+                icon: const Icon(Icons.arrow_forward),
+                iconAlignment: IconAlignment.end,
+                label: Text(label, semanticsLabel: actionSemanticLabel),
               ),
           ],
         ),

@@ -7,7 +7,7 @@ import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/strings/home_strings.dart';
 import 'package:tickora/core/theme/app_breakpoints.dart';
 import 'package:tickora/features/home/presentation/screens/home_screen.dart';
-import 'package:tickora/features/home/presentation/widgets/recent_orders_section.dart';
+import 'package:tickora/features/home/presentation/widgets/recent_activity_section.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
 import 'package:tickora/features/watchlist/domain/entities/watchlist.dart';
@@ -66,7 +66,7 @@ void main() {
   /// Scrolls Home's own list (not the navigation rail) to its last section,
   /// laying out every section on the way.
   Future<void> scrollToEnd(WidgetTester tester) => tester.scrollUntilVisible(
-    find.byType(RecentOrdersSection),
+    find.byType(RecentActivitySection),
     200,
     scrollable: find
         .descendant(

@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/core/constants/stock_catalog.dart';
-import 'package:tickora/core/market/widgets/live_change_text.dart';
 import 'package:tickora/core/market/widgets/live_price_text.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
+import 'package:tickora/features/home/presentation/widgets/live_change_percent_text.dart';
 
 /// One stock of the active watchlist: symbol and company, live price and
-/// change. Tapping opens the order ticket.
+/// change %. Tapping opens the order ticket.
 ///
 /// Built only when the preview's symbols change. Prices tick inside
-/// [LivePriceText] / [LiveChangeText], which select this symbol's quote, so a
+/// [LivePriceText] / [LiveChangePercentText], which select this symbol's quote, so a
 /// tick never rebuilds the row or its neighbours. The quote wraps under the
 /// name when both do not fit (narrow window, large text).
 class WatchlistPreviewRow extends StatelessWidget {
@@ -54,7 +54,10 @@ class WatchlistPreviewRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   LivePriceText(symbol: symbol, style: textTheme.titleSmall),
-                  LiveChangeText(symbol: symbol, style: textTheme.bodySmall),
+                  LiveChangePercentText(
+                    symbol: symbol,
+                    style: textTheme.labelMedium,
+                  ),
                 ],
               ),
             ],
