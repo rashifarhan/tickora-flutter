@@ -36,10 +36,9 @@ final class FakeWatchlistRepository implements WatchlistRepository {
         changes = _changes.stream.listen(controller.add);
         controller.add(_read());
       },
-      onCancel: () async {
-        await changes?.cancel();
-        await controller.close();
-      },
+      // Only the inner subscription needs cleaning up. Awaiting close() here
+      // would never finish, because the listener is already gone.
+      onCancel: () => changes?.cancel(),
     );
     return controller.stream;
   }

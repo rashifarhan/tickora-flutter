@@ -42,7 +42,8 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
     WatchlistStarted event,
     Emitter<WatchlistState> emit,
   ) async {
-    await _subscription?.cancel();
+    // Cancelling stops events at once; its cleanup need not hold up loading.
+    if (_subscription case final previous?) unawaited(previous.cancel());
     if (state is! WatchlistLoading) emit(const WatchlistLoading());
     _restoredActiveId = switch (await _activeStore.readActiveId()) {
       Ok(:final value) => value,

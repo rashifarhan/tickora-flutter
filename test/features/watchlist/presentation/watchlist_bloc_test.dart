@@ -94,6 +94,22 @@ void main() {
     );
 
     blocTest<WatchlistBloc, WatchlistState>(
+      'retrying after a load failure shows the lists',
+      setUp: () => repository.readFailure = storageFailure,
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        repository.readFailure = null;
+        bloc.add(const WatchlistStarted());
+      },
+      expect: () => [
+        const WatchlistLoadFailed(storageFailure),
+        const WatchlistLoading(),
+        ready([core, banks, tech], activeId: 'core'),
+      ],
+    );
+
+    blocTest<WatchlistBloc, WatchlistState>(
       'shows an empty ready state when there are no lists',
       setUp: () => repository = FakeWatchlistRepository(),
       build: build,

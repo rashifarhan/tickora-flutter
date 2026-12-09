@@ -271,6 +271,17 @@ void main() {
     ]);
   });
 
+  test('a watcher can stop listening and a new one can start', () async {
+    final subscription = repository.watchWatchlists().listen((_) {});
+    await pumpEventQueue();
+
+    await expectLater(
+      subscription.cancel().timeout(const Duration(seconds: 1)),
+      completes,
+    );
+    expect(await listsOf(repository), hasLength(1));
+  });
+
   group('after reopening the database file', () {
     late Directory directory;
     late String path;

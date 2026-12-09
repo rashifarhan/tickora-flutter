@@ -41,12 +41,11 @@ final class SqfliteWatchlistRepository implements WatchlistRepository {
         // Subscribe before the first read so no commit in between is missed.
         changes = _changes.stream.listen(controller.add);
         final initial = await _readAll();
-        if (!controller.isClosed) controller.add(initial);
+        if (controller.hasListener) controller.add(initial);
       },
-      onCancel: () async {
-        await changes?.cancel();
-        await controller.close();
-      },
+      // Only the inner subscription needs cleaning up. Awaiting close() here
+      // would never finish, because the listener is already gone.
+      onCancel: () => changes?.cancel(),
     );
     return controller.stream;
   }
