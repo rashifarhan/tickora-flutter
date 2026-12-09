@@ -1,0 +1,46 @@
+import 'package:equatable/equatable.dart';
+import 'package:tickora/core/result/failure.dart';
+import 'package:tickora/features/portfolio/domain/entities/order_filter.dart';
+import 'package:tickora/features/trading/domain/entities/trade_order.dart';
+
+/// What the Orders segment shows.
+sealed class OrdersState extends Equatable {
+  const OrdersState();
+}
+
+final class OrdersLoading extends OrdersState {
+  const OrdersLoading();
+
+  @override
+  List<Object> get props => const [];
+}
+
+/// No order has ever been placed.
+final class OrdersEmpty extends OrdersState {
+  const OrdersEmpty();
+
+  @override
+  List<Object> get props => const [];
+}
+
+final class OrdersFailed extends OrdersState {
+  const OrdersFailed(this.failure);
+
+  final Failure failure;
+
+  @override
+  List<Object> get props => [failure];
+}
+
+/// At least one order exists. [orders] holds those matching [filter],
+/// newest first, and may be empty when none match.
+final class OrdersLoaded extends OrdersState {
+  OrdersLoaded({required this.filter, required List<TradeOrder> orders})
+    : orders = List.unmodifiable(orders);
+
+  final OrderFilter filter;
+  final List<TradeOrder> orders;
+
+  @override
+  List<Object> get props => [filter, orders];
+}
