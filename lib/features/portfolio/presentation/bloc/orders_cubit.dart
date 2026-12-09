@@ -19,11 +19,9 @@ import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 class OrdersCubit extends Cubit<OrdersState> {
   OrdersCubit(
     this._repository, {
-    required Clock clock,
-    GroupOrdersByDay groupByDay = const GroupOrdersByDay(),
-  }) : _clock = clock,
-       _groupByDay = groupByDay,
-       super(const OrdersLoading()) {
+    required this._clock,
+    this._groupByDay = const GroupOrdersByDay(),
+  }) : super(const OrdersLoading()) {
     _watchOrders();
   }
 
