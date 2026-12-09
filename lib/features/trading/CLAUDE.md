@@ -31,9 +31,13 @@ New state is published only after commit. Never navigate to confirmation unless 
 - `OrderSubmitted` uses the `droppable()` transformer; the button is disabled while submitting as well.
 - Validation messages (inline under the field): empty, not a whole number, zero, negative, above max,
   insufficient funds (show shortfall), insufficient shares (show held), no holding to sell.
-- Helper text: "Max buyable: N" (Buy) / "You hold: N" (Sell).
+- Quantity is a − field + stepper with a **Max** action; `QuantityLimits` (domain) decides the max (Buy: whole
+  shares the funds pay for; Sell: shares held; both capped at `kMaxOrderQuantity`) and the step bounds.
+  Under the stepper: available virtual funds (Buy) / shares you own (Sell).
 - **Wallet-impact preview**, always visible and live: price per share, quantity (whole shares), estimated
-  total, virtual funds now → after (Buy) or shares held now → after and proceeds (Sell). Labelled "Simulated order".
+  total, remaining virtual funds and maximum you can buy (Buy) or shares held now → after, proceeds and funds
+  after the sale (Sell). Labelled "Simulated order". The submit pill names the action ("Buy 10 shares"):
+  green for Buy, loss fill for Sell.
   The note says the final price is the one at submission. Every number comes from the same quote and `Money` math.
 - Error copy comes from `AppStrings` and is actionable (shortfall / held quantity / "price changed, review the estimate").
 - If validation flips because of a tick while the user is editing, show the "price changed" notice once; don't spam.
