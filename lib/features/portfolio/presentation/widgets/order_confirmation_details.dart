@@ -27,7 +27,6 @@ class OrderConfirmationDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final isBuy = order.side == OrderSide.buy;
-    final realizedPnl = order.realizedPnl;
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
@@ -45,68 +44,79 @@ class OrderConfirmationDetails extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-            child: Column(
-              children: [
-                _DetailLine(
-                  label: PortfolioStrings.stock,
-                  value: SymbolLabel(symbol: order.symbol),
-                ),
-                _DetailLine.text(
-                  label: PortfolioStrings.side,
-                  value: OrderSideLabel.textOf(order.side),
-                ),
-                _DetailLine.text(
-                  label: PortfolioStrings.quantity,
-                  value: PortfolioStrings.shareCount(order.quantity),
-                ),
-                _DetailLine.text(
-                  label: PortfolioStrings.executionPrice,
-                  value: MoneyFormat.rupees(order.price),
-                ),
-                _DetailLine.text(
-                  label: PortfolioStrings.orderValue,
-                  value: MoneyFormat.rupees(order.value),
-                ),
-                _DetailLine.text(
-                  label: isBuy
-                      ? PortfolioStrings.amountDebited
-                      : PortfolioStrings.amountCredited,
-                  value: MoneyFormat.rupees(order.value),
-                ),
-                _DetailLine.text(
-                  label: isBuy
-                      ? PortfolioStrings.sharesAdded
-                      : PortfolioStrings.sharesRemoved,
-                  value: PortfolioStrings.signedShares(
-                    isBuy ? order.quantity : -order.quantity,
-                  ),
-                ),
-                if (realizedPnl != null)
-                  _DetailLine(
-                    label: PortfolioStrings.realisedPnlLong,
-                    value: PnlText(
-                      pnl: realizedPnl,
-                      style: textTheme.titleSmall,
-                    ),
-                  ),
-                _DetailLine.text(
-                  label: PortfolioStrings.executedAt,
-                  value: formatOrderTime(order.executedAt),
-                ),
-                const _DetailLine(
-                  label: PortfolioStrings.virtualFundsNow,
-                  value: _FundsNow(),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _DetailsCard(order: order),
         const SizedBox(height: AppSpacing.lg),
         const ConfirmationActions(),
       ],
+    );
+  }
+}
+
+class _DetailsCard extends StatelessWidget {
+  const _DetailsCard({required this.order});
+
+  final TradeOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final isBuy = order.side == OrderSide.buy;
+    final realizedPnl = order.realizedPnl;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        child: Column(
+          children: [
+            _DetailLine(
+              label: PortfolioStrings.stock,
+              value: SymbolLabel(symbol: order.symbol),
+            ),
+            _DetailLine.text(
+              label: PortfolioStrings.side,
+              value: OrderSideLabel.textOf(order.side),
+            ),
+            _DetailLine.text(
+              label: PortfolioStrings.quantity,
+              value: PortfolioStrings.shareCount(order.quantity),
+            ),
+            _DetailLine.text(
+              label: PortfolioStrings.executionPrice,
+              value: MoneyFormat.rupees(order.price),
+            ),
+            _DetailLine.text(
+              label: PortfolioStrings.orderValue,
+              value: MoneyFormat.rupees(order.value),
+            ),
+            _DetailLine.text(
+              label: isBuy
+                  ? PortfolioStrings.amountDebited
+                  : PortfolioStrings.amountCredited,
+              value: MoneyFormat.rupees(order.value),
+            ),
+            _DetailLine.text(
+              label: isBuy
+                  ? PortfolioStrings.sharesAdded
+                  : PortfolioStrings.sharesRemoved,
+              value: PortfolioStrings.signedShares(
+                isBuy ? order.quantity : -order.quantity,
+              ),
+            ),
+            if (realizedPnl != null)
+              _DetailLine(
+                label: PortfolioStrings.realisedPnlLong,
+                value: PnlText(pnl: realizedPnl, style: textTheme.titleSmall),
+              ),
+            _DetailLine.text(
+              label: PortfolioStrings.executedAt,
+              value: formatOrderTime(order.executedAt),
+            ),
+            const _DetailLine(
+              label: PortfolioStrings.virtualFundsNow,
+              value: _FundsNow(),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

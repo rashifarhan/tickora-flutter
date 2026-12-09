@@ -22,7 +22,6 @@ class OrderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final realizedPnl = order.realizedPnl;
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -52,31 +51,43 @@ class OrderRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              FigureGrid(
-                children: [
-                  LabeledFigure.text(
-                    label: PortfolioStrings.shares,
-                    value: '${order.quantity}',
-                  ),
-                  LabeledFigure.text(
-                    label: PortfolioStrings.price,
-                    value: MoneyFormat.rupees(order.price),
-                  ),
-                  LabeledFigure.text(
-                    label: PortfolioStrings.value,
-                    value: MoneyFormat.rupees(order.value),
-                  ),
-                  if (realizedPnl != null)
-                    LabeledFigure(
-                      label: PortfolioStrings.realisedPnl,
-                      value: PnlText(pnl: realizedPnl),
-                    ),
-                ],
-              ),
+              _OrderFigures(order: order),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _OrderFigures extends StatelessWidget {
+  const _OrderFigures({required this.order});
+
+  final TradeOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final realizedPnl = order.realizedPnl;
+    return FigureGrid(
+      children: [
+        LabeledFigure.text(
+          label: PortfolioStrings.shares,
+          value: '${order.quantity}',
+        ),
+        LabeledFigure.text(
+          label: PortfolioStrings.price,
+          value: MoneyFormat.rupees(order.price),
+        ),
+        LabeledFigure.text(
+          label: PortfolioStrings.value,
+          value: MoneyFormat.rupees(order.value),
+        ),
+        if (realizedPnl != null)
+          LabeledFigure(
+            label: PortfolioStrings.realisedPnl,
+            value: PnlText(pnl: realizedPnl),
+          ),
+      ],
     );
   }
 }
