@@ -3,6 +3,10 @@
 /// Constraints here are the last line of defence behind the domain rules:
 /// a bug elsewhere can never produce a negative balance, a zero-quantity
 /// holding or a duplicate order.
+///
+/// Money and quantity columns also check `typeof(...) = 'integer'`. An
+/// INTEGER column in SQLite still stores 1.5 as a REAL (and 'abc' as TEXT),
+/// so without that check a fractional paisa or share could be persisted.
 abstract final class DbSchema {
   static const int version = 1;
   static const String fileName = 'tickora.db';
@@ -59,8 +63,10 @@ CREATE TABLE $watchlistItemTable (
     '''
 CREATE TABLE $holdingTable (
   $colSymbol TEXT PRIMARY KEY NOT NULL REFERENCES $stockTable($colSymbol),
-  $colQuantity INTEGER NOT NULL CHECK ($colQuantity > 0),
-  $colCostBasisPaise INTEGER NOT NULL CHECK ($colCostBasisPaise >= 0)
+  $colQuantity INTEGER NOT NULL
+    CHECK (typeof($colQuantity) = 'integer' AND $colQuantity > 0),
+  $colCostBasisPaise INTEGER NOT NULL
+    CHECK (typeof($colCostBasisPaise) = 'integer' AND $colCostBasisPaise >= 0)
 )''',
     '''
 CREATE TABLE $tradeOrderTable (
@@ -68,10 +74,15 @@ CREATE TABLE $tradeOrderTable (
   $colClientOrderId TEXT NOT NULL UNIQUE,
   $colSymbol TEXT NOT NULL REFERENCES $stockTable($colSymbol),
   $colSide TEXT NOT NULL CHECK ($colSide IN ('BUY', 'SELL')),
-  $colQuantity INTEGER NOT NULL CHECK ($colQuantity > 0),
-  $colPricePaise INTEGER NOT NULL CHECK ($colPricePaise > 0),
-  $colValuePaise INTEGER NOT NULL CHECK ($colValuePaise > 0),
-  $colRealizedPnlPaise INTEGER,
+  $colQuantity INTEGER NOT NULL
+    CHECK (typeof($colQuantity) = 'integer' AND $colQuantity > 0),
+  $colPricePaise INTEGER NOT NULL
+    CHECK (typeof($colPricePaise) = 'integer' AND $colPricePaise > 0),
+  $colValuePaise INTEGER NOT NULL
+    CHECK (typeof($colValuePaise) = 'integer' AND $colValuePaise > 0),
+  $colRealizedPnlPaise INTEGER
+    CHECK ($colRealizedPnlPaise IS NULL
+      OR typeof($colRealizedPnlPaise) = 'integer'),
   $colExecutedAt INTEGER NOT NULL
 )''',
     '''
@@ -80,7 +91,8 @@ CREATE INDEX idx_trade_order_executed_at
     '''
 CREATE TABLE $walletTable (
   $colId INTEGER PRIMARY KEY NOT NULL CHECK ($colId = $walletRowId),
-  $colBalancePaise INTEGER NOT NULL CHECK ($colBalancePaise >= 0)
+  $colBalancePaise INTEGER NOT NULL
+    CHECK (typeof($colBalancePaise) = 'integer' AND $colBalancePaise >= 0)
 )''',
   ];
 }

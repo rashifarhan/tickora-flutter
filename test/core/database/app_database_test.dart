@@ -142,6 +142,68 @@ void main() {
       );
     });
 
+    group('money and quantity columns reject non-integer values', () {
+      Map<String, Object?> order({
+        Object quantity = 1,
+        Object price = 100,
+        Object value = 100,
+        Object? realizedPnl,
+      }) => {
+        DbSchema.colId: 'o1',
+        DbSchema.colClientOrderId: 'c1',
+        DbSchema.colSymbol: 'TCS',
+        DbSchema.colSide: 'SELL',
+        DbSchema.colQuantity: quantity,
+        DbSchema.colPricePaise: price,
+        DbSchema.colValuePaise: value,
+        DbSchema.colRealizedPnlPaise: realizedPnl,
+        DbSchema.colExecutedAt: 0,
+      };
+
+      Map<String, Object> holding({Object quantity = 1, Object cost = 100}) => {
+        DbSchema.colSymbol: 'TCS',
+        DbSchema.colQuantity: quantity,
+        DbSchema.colCostBasisPaise: cost,
+      };
+
+      final rejected = <String, Future<Object?> Function(Database db)>{
+        'fractional holding quantity': (db) =>
+            db.insert(DbSchema.holdingTable, holding(quantity: 1.5)),
+        'fractional cost basis': (db) =>
+            db.insert(DbSchema.holdingTable, holding(cost: 100.5)),
+        'text cost basis': (db) =>
+            db.insert(DbSchema.holdingTable, holding(cost: 'abc')),
+        'fractional order quantity': (db) =>
+            db.insert(DbSchema.tradeOrderTable, order(quantity: 0.5)),
+        'fractional order price': (db) =>
+            db.insert(DbSchema.tradeOrderTable, order(price: 24575.5)),
+        'fractional order value': (db) =>
+            db.insert(DbSchema.tradeOrderTable, order(value: 73725.25)),
+        'fractional realised P&L': (db) =>
+            db.insert(DbSchema.tradeOrderTable, order(realizedPnl: -0.5)),
+        'fractional wallet balance': (db) => db.update(DbSchema.walletTable, {
+          DbSchema.colBalancePaise: 9999999.5,
+        }),
+      };
+
+      for (final MapEntry(key: name, value: write) in rejected.entries) {
+        test('rejects a $name', () async {
+          await expectLater(write(db), throwsA(isA<DatabaseException>()));
+        });
+      }
+
+      test('accepts whole values, including a null realised P&L', () async {
+        await db.insert(DbSchema.holdingTable, holding());
+        await db.insert(DbSchema.tradeOrderTable, order());
+        await db.insert(DbSchema.tradeOrderTable, {
+          ...order(realizedPnl: -250),
+          DbSchema.colId: 'o2',
+          DbSchema.colClientOrderId: 'c2',
+        });
+        expect(await db.query(DbSchema.tradeOrderTable), hasLength(2));
+      });
+    });
+
     test('watchlist names are unique ignoring case', () async {
       await expectLater(
         insertWatchlist('w2', AppStrings.defaultWatchlistName.toUpperCase()),
