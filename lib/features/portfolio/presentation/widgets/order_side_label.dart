@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:tickora/core/strings/portfolio_strings.dart';
-import 'package:tickora/core/theme/app_radii.dart';
-import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/status_pill.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
 
-/// A quiet pill saying Buy or Sell. The word carries the meaning, not colour.
+/// A small pill saying Buy (green on the accent tint) or Sell (loss colour on
+/// the loss tint). The word carries the meaning; colour only reinforces it.
 class OrderSideLabel extends StatelessWidget {
   const OrderSideLabel({required this.side, super.key});
 
@@ -17,17 +17,19 @@ class OrderSideLabel extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: context.tradingTheme.segmentFill,
-      borderRadius: AppRadii.pill,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xs,
-        vertical: AppSpacing.xxs,
+  Widget build(BuildContext context) {
+    final trading = context.tradingTheme;
+    return switch (side) {
+      OrderSide.buy => StatusPill(
+        label: textOf(side),
+        fill: trading.accentTint,
+        ink: trading.accent,
       ),
-      child: Text(textOf(side), style: Theme.of(context).textTheme.labelSmall),
-    ),
-  );
+      OrderSide.sell => StatusPill(
+        label: textOf(side),
+        fill: trading.flashLoss,
+        ink: trading.loss,
+      ),
+    };
+  }
 }

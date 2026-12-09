@@ -34,6 +34,14 @@ void main() {
         side: i.isEven ? OrderSide.sell : OrderSide.buy,
         quantity: 9999,
         realizedPnlPaise: -123456789,
+        // Three orders a day, so the list has several day headings.
+        executedAt: DateTime.utc(
+          2026,
+          12,
+          9,
+          4,
+          30,
+        ).subtract(Duration(days: i ~/ 3)),
       ),
   ];
 

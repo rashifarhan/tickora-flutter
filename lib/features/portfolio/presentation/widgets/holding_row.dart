@@ -7,17 +7,17 @@ import 'package:tickora/features/portfolio/presentation/bloc/holdings_cubit.dart
 import 'package:tickora/features/portfolio/presentation/bloc/holdings_state.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/holding_row_content.dart';
 
-/// One holding. Selects only its own valuation, so a tick on another stock
-/// (or a change to the totals) does not rebuild it. Tapping opens the ticket
-/// on the Sell side.
+/// One holding in its own card. Selects only its own valuation, so a tick on
+/// another stock (or a change to the totals) does not rebuild it. Tapping
+/// opens the ticket on the Sell side.
 class HoldingRow extends StatelessWidget {
   const HoldingRow({required this.symbol, super.key});
 
   final String symbol;
 
   @override
-  Widget build(BuildContext context) => Material(
-    type: MaterialType.transparency,
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
     child: InkWell(
       onTap: () => context.push(AppRoutes.tradeFor(symbol, sell: true)),
       child: BlocSelector<HoldingsCubit, HoldingsState, HoldingValuation?>(

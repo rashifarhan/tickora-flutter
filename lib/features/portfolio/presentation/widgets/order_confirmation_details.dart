@@ -12,6 +12,7 @@ import 'package:tickora/features/portfolio/presentation/widgets/order_side_label
 import 'package:tickora/features/portfolio/presentation/widgets/order_time_format.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/pnl_text.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/split_line.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/status_pill.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/symbol_label.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
 import 'package:tickora/features/trading/domain/entities/trade_order.dart';
@@ -34,7 +35,8 @@ class OrderConfirmationDetails extends StatelessWidget {
           isBuy
               ? PortfolioStrings.boughtHeadline(order.quantity, order.symbol)
               : PortfolioStrings.soldHeadline(order.quantity, order.symbol),
-          style: textTheme.headlineSmall,
+          // Inter, not Fraunces: the headline contains a share count.
+          style: textTheme.titleLarge,
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
@@ -67,14 +69,13 @@ class _DetailsCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Column(
           children: [
-            _DetailLine(
-              label: PortfolioStrings.stock,
-              value: SymbolLabel(symbol: order.symbol),
+            _CardHeader(order: order),
+            Divider(
+              color: context.tradingTheme.rowDivider,
+              indent: AppSpacing.md,
+              endIndent: AppSpacing.md,
             ),
-            _DetailLine.text(
-              label: PortfolioStrings.side,
-              value: OrderSideLabel.textOf(order.side),
-            ),
+            const SizedBox(height: AppSpacing.xxs),
             _DetailLine.text(
               label: PortfolioStrings.quantity,
               value: PortfolioStrings.shareCount(order.quantity),
@@ -115,6 +116,40 @@ class _DetailsCard extends StatelessWidget {
               value: _FundsNow(),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The same symbol, side and status line as an order card in the history.
+class _CardHeader extends StatelessWidget {
+  const _CardHeader({required this.order});
+
+  final TradeOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final trading = context.tradingTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.xs,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        child: SplitLine(
+          start: SymbolLabel(
+            symbol: order.symbol,
+            trailing: OrderSideLabel(side: order.side),
+          ),
+          end: StatusPill(
+            label: PortfolioStrings.statusExecuted,
+            fill: trading.segmentFill,
+            ink: trading.secondaryText,
+          ),
         ),
       ),
     );

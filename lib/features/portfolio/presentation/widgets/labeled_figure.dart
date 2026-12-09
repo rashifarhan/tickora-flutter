@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:tickora/core/theme/app_typography.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
 
-/// A small muted label stacked above one figure.
+/// A small muted label stacked above one figure. Inside a `FigureGrid` line
+/// the figure keeps to the bottom, so values line up even when a label wraps.
 class LabeledFigure extends StatelessWidget {
   const LabeledFigure({required this.label, required this.value, super.key});
 
@@ -15,7 +17,7 @@ class LabeledFigure extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
       Text(
         label,
@@ -27,16 +29,28 @@ class LabeledFigure extends StatelessWidget {
   );
 }
 
+/// One figure on one line. A rupee amount must never lose digits to an
+/// ellipsis, so a figure wider than its column is scaled down instead (the
+/// one case where the design rules allow shrinking text).
 class _FigureText extends StatelessWidget {
   const _FigureText(this.text);
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: Theme.of(context).textTheme.bodyMedium,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-  );
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyMedium;
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        text,
+        style: style == null
+            ? null
+            : AppTypography.withWeight(style, FontWeight.w500),
+        maxLines: 1,
+        softWrap: false,
+      ),
+    );
+  }
 }

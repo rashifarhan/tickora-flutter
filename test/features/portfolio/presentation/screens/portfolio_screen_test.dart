@@ -10,8 +10,10 @@ import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/holding_row.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/holding_row_content.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/order_row.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/order_time_format.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
 
+import '../../../../helpers/fake_clock.dart';
 import '../../fakes/order_builder.dart';
 import '../portfolio_harness.dart';
 
@@ -41,6 +43,9 @@ HoldingRowContent _contentOf(WidgetTester tester, String symbol) =>
     );
 
 Finder _chip(String label) => find.widgetWithText(ChoiceChip, label);
+
+bool _isSelected(WidgetTester tester, String label) =>
+    tester.widget<ChoiceChip>(_chip(label)).selected;
 
 double _topOf(WidgetTester tester, String symbol) =>
     tester.getTopLeft(find.byKey(ValueKey(symbol))).dy;
@@ -134,6 +139,41 @@ void main() {
 
       expect(_topOf(tester, 'TCS'), lessThan(_topOf(tester, 'INFY')));
       expect(_topOf(tester, 'INFY'), lessThan(_topOf(tester, 'ITC')));
+    });
+
+    testWidgets('sort chips show P&L selected first and follow a tap', (
+      tester,
+    ) async {
+      final harness = PortfolioHarness(holdings: _threeHoldings);
+      await harness.pump(tester, AppRoutes.portfolio);
+      expect(_isSelected(tester, PortfolioStrings.sortPnl), isTrue);
+      expect(_isSelected(tester, PortfolioStrings.sortSymbol), isFalse);
+
+      await tester.tap(_chip(PortfolioStrings.sortSymbol));
+      await tester.pumpAndSettle();
+
+      expect(_isSelected(tester, PortfolioStrings.sortSymbol), isTrue);
+      expect(_isSelected(tester, PortfolioStrings.sortPnl), isFalse);
+      expect(_topOf(tester, 'INFY'), lessThan(_topOf(tester, 'ITC')));
+      expect(_topOf(tester, 'ITC'), lessThan(_topOf(tester, 'TCS')));
+    });
+
+    testWidgets('the unrealised P&L tip and the simulated note follow', (
+      tester,
+    ) async {
+      final harness = PortfolioHarness(holdings: _threeHoldings);
+      await harness.pump(tester, AppRoutes.portfolio);
+
+      expect(find.text(PortfolioStrings.unrealisedPnlTipTitle), findsOneWidget);
+      expect(find.text(PortfolioStrings.simulatedAccountNote), findsOneWidget);
+      expect(
+        _topOf(tester, 'TCS'),
+        lessThan(
+          tester
+              .getTopLeft(find.text(PortfolioStrings.unrealisedPnlTipTitle))
+              .dy,
+        ),
+      );
     });
 
     testWidgets('selling a holding to zero removes its row', (tester) async {
@@ -244,6 +284,60 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('o2')), findsOneWidget);
       expect(find.byKey(const ValueKey('o1')), findsNothing);
+    });
+
+    testWidgets('groups orders under Today, Yesterday and a date', (
+      tester,
+    ) async {
+      final clock = FakeClock(DateTime(2026, 12, 9, 15).toUtc());
+      DateTime daysAgo(int days) => DateTime(2026, 12, 9 - days, 11).toUtc();
+      final harness = PortfolioHarness(
+        clock: clock,
+        orders: [
+          buildOrder(id: 'today', executedAt: daysAgo(0)),
+          buildOrder(id: 'yesterday', executedAt: daysAgo(1)),
+          buildOrder(id: 'older', executedAt: daysAgo(2)),
+        ],
+      );
+      await harness.pump(tester, AppRoutes.portfolioOrders);
+
+      final olderHeading = formatOrderDay(DateTime(2026, 12, 7));
+      double topOf(Finder finder) => tester.getTopLeft(finder).dy;
+      final headings = [
+        find.text(PortfolioStrings.today),
+        find.byKey(const ValueKey('today')),
+        find.text(PortfolioStrings.yesterday),
+        find.byKey(const ValueKey('yesterday')),
+        find.text(olderHeading),
+        find.byKey(const ValueKey('older')),
+      ];
+      for (var i = 1; i < headings.length; i++) {
+        expect(topOf(headings[i - 1]), lessThan(topOf(headings[i])));
+      }
+      expect(olderHeading, '07 Dec 2026');
+    });
+
+    testWidgets('each order card shows side, status, total and the time', (
+      tester,
+    ) async {
+      final harness = PortfolioHarness(
+        orders: [buildOrder(id: 'o1', quantity: 2)],
+      );
+      await harness.pump(tester, AppRoutes.portfolioOrders);
+      final card = find.byKey(const ValueKey('o1'));
+      Finder inCard(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+
+      expect(inCard(PortfolioStrings.sideBuy), findsOneWidget);
+      expect(inCard(PortfolioStrings.statusExecuted), findsOneWidget);
+      expect(inCard(PortfolioStrings.shareCount(2)), findsOneWidget);
+      expect(inCard(MoneyFormat.rupees(const Money(767870))), findsOneWidget);
+      expect(
+        inCard(formatOrderClockTime(DateTime.utc(2026, 12, 9, 4, 30))),
+        findsOneWidget,
+      );
+      expect(find.text(PortfolioStrings.ordersIntro), findsOneWidget);
+      expect(find.text(PortfolioStrings.ordersFooterNote), findsOneWidget);
     });
 
     testWidgets('a filter with no match says so', (tester) async {
