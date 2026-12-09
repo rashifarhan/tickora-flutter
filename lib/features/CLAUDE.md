@@ -1,7 +1,26 @@
 # lib/features — feature modules
 
-Features: `market`, `watchlist`, `trading` (ticket, wallet, order execution), `portfolio` (holdings),
-`orders` (history + confirmation), `settings`.
+Features: `market`, `watchlist`, `trading` (ticket, wallet, order execution, and the SQLite ledger that also
+serves holdings and order history), `portfolio` (Portfolio tab: holdings + orders segments, order confirmation),
+`home` (dashboard, built last), `settings`.
+
+## Shared contracts (read before building a feature)
+
+- **Market data is a shared kernel in `lib/core/market/`**: `Quote`, `MarketSnapshot`, `FeedStatus`,
+  `FeedMetrics`, the `MarketRepository` interface, the app-scoped `MarketCubit` and the live price widgets
+  (`LivePriceText`, `LiveChangeText`). Every feature reads prices only through these. `features/market` holds the
+  feed, the repository implementation and the Markets screen.
+- **Ledger contracts:** `trading/domain` (`OrderSide`, `OrderRequest`, `TradeOrder`, `OrderFailure`,
+  `TradingRepository`, `WalletRepository`), `portfolio/domain` (`Holding`, `HoldingsRepository`),
+  `orders/domain` (`OrderHistoryRepository`). `trading/data` implements all four over one SQLite ledger.
+- **Composition is per feature, so parallel work never edits the same file:**
+  - DI: `lib/app/di/modules/<feature>_module.dart` registers that feature's dependencies.
+  - Pages: `lib/app/router/pages/<feature>_pages.dart` builds route widgets (BlocProviders + screen).
+    `AppPages.production()` wires them; `AppPages.placeholders()` keeps app-level tests feature-independent.
+  - Copy: `lib/core/strings/<feature>_strings.dart`. `AppStrings` and `Glossary` are shared; don't edit them
+    in a feature PR.
+  - App-scoped blocs: `<feature>_module.dart` may expose a provider list that `app/di/app_scope.dart` collects.
+- Each screen has its own layout-matrix test in `test/features/<feature>/` (see `test/CLAUDE.md`).
 
 ## Every feature has the same shape
 

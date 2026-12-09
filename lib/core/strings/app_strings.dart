@@ -28,6 +28,12 @@ abstract final class AppStrings {
   static const String simulatedMarketAndFunds =
       'Simulated market · Virtual funds';
 
+  // Prices
+  static const String priceUnavailable = '—';
+  static const String arrowUp = '▲';
+  static const String arrowDown = '▼';
+  static const String arrowFlat = '•';
+
   // Generic states
   static const String retry = 'Try again';
   static const String goHome = 'Go to watchlist';

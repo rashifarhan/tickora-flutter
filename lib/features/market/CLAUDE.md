@@ -5,7 +5,7 @@ This feature is the single source of price data for the whole app. Performance h
 ## Pipeline
 
 ```
-MockMarketFeed (data)  --Tick-->  MarketRepositoryImpl  --MarketSnapshot (≤ 1 per frame)-->  MarketCubit  --> BlocSelector per row
+MockMarketFeed (data)  --Tick-->  MarketRepositoryImpl  --MarketSnapshot (≤ 1 per frame)-->  MarketCubit (core/market)  --> BlocSelector per row
 ```
 
 ## Feed (`MockMarketFeed`)

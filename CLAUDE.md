@@ -59,6 +59,8 @@ never assume. A check is "passing" only after it has actually run.
 14. **Scope rule.** Add something beyond the four required features only if it strengthens a stated assessment
     criterion or removes reviewer friction, and only after the mandatory features and their tests are done.
     Out of scope for this deadline: charts/sparklines, auth, backend, AI, learning hub.
+    **Decided additions (2026-12-09):** a Home dashboard (built after the four features) and navigation **B**:
+    four destinations **Home / Watchlist / Markets / Portfolio**; Orders lives inside Portfolio.
 15. **Responsive and text-scale safe, on every screen.** Each screen works from a 320 dp phone to tablet and
     desktop windows, in portrait and landscape, and with system text from small (0.85×) to large (2.0×).
     Layout adapts at the breakpoints in `core/theme` (`AppBreakpoints`), never with fixed widths or device-type
