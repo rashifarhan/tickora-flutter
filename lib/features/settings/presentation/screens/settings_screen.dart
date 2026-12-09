@@ -26,7 +26,8 @@ class SettingsScreen extends StatelessWidget {
             ),
         child: const TitledScreen(
           title: AppStrings.settingsTitle,
-          badgeLabel: AppStrings.simulatedMarketAndFunds,
+          simulatedLabel: AppStrings.simulatedMarketAndFunds,
+          showHelp: false,
           body: _SettingsList(),
         ),
       );

@@ -27,7 +27,7 @@ class PortfolioScreen extends StatelessWidget {
         : PortfolioSegment.holdings;
     return TitledScreen(
       title: AppStrings.portfolioTitle,
-      badgeLabel: AppStrings.virtualFunds,
+      simulatedLabel: AppStrings.virtualFunds,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

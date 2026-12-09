@@ -51,4 +51,16 @@ abstract final class Glossary {
     explanation:
         'Simulated money you can use for purchases. No real money is involved.',
   );
+
+  /// Every entry, in the order the help sheet lists them.
+  static const List<GlossaryEntry> all = [
+    ltp,
+    change,
+    marketOrder,
+    averageCost,
+    invested,
+    currentValue,
+    unrealisedPnl,
+    availableFunds,
+  ];
 }

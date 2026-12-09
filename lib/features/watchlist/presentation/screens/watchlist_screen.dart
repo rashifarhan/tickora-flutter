@@ -32,7 +32,7 @@ class WatchlistScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TitledScreen(
     title: AppStrings.watchlistsTitle,
-    badgeLabel: AppStrings.simulatedMarket,
+    simulatedLabel: AppStrings.simulatedMarket,
     body: WatchlistNoticeListener(
       child: BlocBuilder<WatchlistBloc, WatchlistState>(
         buildWhen: _contentChanged,

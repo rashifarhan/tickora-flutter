@@ -13,7 +13,7 @@ class PlaceholderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TitledScreen(
     title: title,
-    badgeLabel: AppStrings.simulatedMarket,
+    simulatedLabel: AppStrings.simulatedMarket,
     body: const ComingSoonView(icon: Icons.construction_outlined),
   );
 }

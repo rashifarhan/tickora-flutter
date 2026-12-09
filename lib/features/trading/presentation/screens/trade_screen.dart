@@ -25,7 +25,7 @@ class TradeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TitledScreen(
     title: symbol,
-    badgeLabel: AppStrings.virtualFunds,
+    simulatedLabel: AppStrings.virtualFunds,
     body: BlocConsumer<TradeTicketBloc, TradeTicketState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: _onStatusChanged,

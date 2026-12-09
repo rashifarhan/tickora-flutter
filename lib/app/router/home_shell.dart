@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/theme/app_breakpoints.dart';
+import 'package:tickora/core/widgets/header_actions_scope.dart';
 
 /// Navigation around the four tab branches (navigation B): a bottom bar on
 /// compact widths, a rail from [AppBreakpoints.medium] up. Same
@@ -13,17 +15,13 @@ class HomeShell extends StatelessWidget {
 
   static const List<_Destination> _destinations = [
     _Destination(Icons.home_outlined, Icons.home, AppStrings.navHome),
+    _Destination(Icons.star_border, Icons.star, AppStrings.navWatchlist),
     _Destination(
-      Icons.bookmark_border,
-      Icons.bookmark,
-      AppStrings.navWatchlist,
+      Icons.bar_chart_outlined,
+      Icons.bar_chart,
+      AppStrings.navMarkets,
     ),
-    _Destination(Icons.show_chart, Icons.show_chart, AppStrings.navMarkets),
-    _Destination(
-      Icons.account_balance_wallet_outlined,
-      Icons.account_balance_wallet,
-      AppStrings.navPortfolio,
-    ),
+    _Destination(Icons.work_outline, Icons.work, AppStrings.navPortfolio),
   ];
 
   void _select(int index) => navigationShell.goBranch(
@@ -33,7 +31,12 @@ class HomeShell extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => HeaderActionsScope(
+    onOpenSettings: () => context.push(AppRoutes.settings),
+    child: _layout(context),
+  );
+
+  Widget _layout(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     return switch (AppBreakpoints.classOf(width)) {
       WindowClass.compact => Scaffold(

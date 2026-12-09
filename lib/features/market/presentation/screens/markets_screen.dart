@@ -29,7 +29,7 @@ class MarketsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TitledScreen(
     title: AppStrings.marketsTitle,
-    badgeLabel: AppStrings.simulatedMarket,
+    simulatedLabel: AppStrings.simulatedMarket,
     body: BlocBuilder<MarketsCubit, MarketsState>(
       builder: (context, state) => switch (state) {
         MarketsLoading() => const AppLoadingView(),

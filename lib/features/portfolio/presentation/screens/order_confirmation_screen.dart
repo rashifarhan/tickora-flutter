@@ -24,7 +24,7 @@ class OrderConfirmationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TitledScreen(
     title: AppStrings.orderConfirmationTitle,
-    badgeLabel: AppStrings.virtualFunds,
+    simulatedLabel: AppStrings.virtualFunds,
     body: BlocBuilder<OrderConfirmationCubit, OrderConfirmationState>(
       builder: (context, state) => switch (state) {
         OrderConfirmationLoading() => const AppLoadingView(),
