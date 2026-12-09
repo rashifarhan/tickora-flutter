@@ -7,8 +7,9 @@ import 'package:tickora/features/trading/presentation/bloc/ticket_status.dart';
 import 'package:tickora/features/trading/presentation/bloc/trade_ticket_state.dart';
 import 'package:tickora/features/trading/presentation/widgets/ticket_messages.dart';
 
-/// The submit button and, above it, the one notice that matters most right
-/// now: a rejection, a paused market, or a price change.
+/// The full-width submit pill ("Buy 10 shares") and, above it, the one
+/// notice that matters most right now: a rejection, a paused market, a
+/// price change, or why the button is disabled.
 class SubmitBar extends StatelessWidget {
   const SubmitBar({
     required this.state,
@@ -27,10 +28,12 @@ class SubmitBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trading = context.tradingTheme;
+    final quantity = state.evaluation.quantity;
     final (label, background, foreground) = switch (state.side) {
-      OrderSide.buy => (TradingStrings.placeBuyOrder, null, null),
+      // Buy keeps the theme's accent-green FilledButton.
+      OrderSide.buy => (TradingStrings.buyShares(quantity), null, null),
       OrderSide.sell => (
-        TradingStrings.placeSellOrder,
+        TradingStrings.sellShares(quantity),
         trading.loss,
         trading.onLossFill,
       ),
@@ -66,21 +69,25 @@ class SubmitBar extends StatelessWidget {
     );
   }
 
-  static Widget? _notice(TicketReady state) => switch (state.status) {
-    TicketRejected(:final failure) => _Notice(
-      message: TicketMessages.rejection(failure, state.symbol),
-      isError: true,
-    ),
-    _ when !state.isLive => const _Notice(
-      message: TradingStrings.marketPaused,
-      isError: false,
-    ),
-    _ when state.showPriceChangedNotice => const _Notice(
-      message: TradingStrings.priceChanged,
-      isError: false,
-    ),
-    _ => null,
-  };
+  static Widget? _notice(TicketReady state) {
+    final blocked = TicketMessages.blockedReason(state.evaluation.validation);
+    return switch (state.status) {
+      TicketRejected(:final failure) => _Notice(
+        message: TicketMessages.rejection(failure, state.symbol),
+        isError: true,
+      ),
+      _ when !state.isLive => const _Notice(
+        message: TradingStrings.marketPaused,
+        isError: false,
+      ),
+      _ when state.showPriceChangedNotice => const _Notice(
+        message: TradingStrings.priceChanged,
+        isError: false,
+      ),
+      _ when blocked != null => _Notice(message: blocked, isError: false),
+      _ => null,
+    };
+  }
 }
 
 class _Notice extends StatelessWidget {

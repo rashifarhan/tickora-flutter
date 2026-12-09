@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tickora/core/money/money_format.dart';
+import 'package:tickora/core/strings/glossary.dart';
 import 'package:tickora/core/strings/trading_strings.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
+import 'package:tickora/core/theme/trading_theme.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
 import 'package:tickora/features/trading/presentation/bloc/trade_ticket_bloc.dart';
 import 'package:tickora/features/trading/presentation/bloc/trade_ticket_event.dart';
 import 'package:tickora/features/trading/presentation/bloc/trade_ticket_state.dart';
 import 'package:tickora/features/trading/presentation/widgets/order_preview_card.dart';
-import 'package:tickora/features/trading/presentation/widgets/quantity_field.dart';
+import 'package:tickora/features/trading/presentation/widgets/quantity_stepper.dart';
 import 'package:tickora/features/trading/presentation/widgets/side_toggle.dart';
 import 'package:tickora/features/trading/presentation/widgets/submit_bar.dart';
 import 'package:tickora/features/trading/presentation/widgets/ticket_header.dart';
 import 'package:tickora/features/trading/presentation/widgets/ticket_messages.dart';
+import 'package:tickora/features/trading/presentation/widgets/ticket_value_row.dart';
 
 /// The ticket's scrollable form with the submit bar.
 ///
@@ -98,16 +102,12 @@ class _Fields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final editable = !state.isSubmitting;
-    final helper = switch (state.side) {
-      OrderSide.buy => TradingStrings.maxBuyable(state.evaluation.maxBuyable),
-      OrderSide.sell => TradingStrings.youHold(state.heldQuantity),
-    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TicketHeader(state: state),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
         SideToggle(
           side: state.side,
           onChanged: editable
@@ -115,18 +115,98 @@ class _Fields extends StatelessWidget {
               : null,
         ),
         const SizedBox(height: AppSpacing.lg),
-        QuantityField(
-          initialText: state.quantityInput,
-          helperText: helper,
+        _QuantitySection(state: state, bloc: bloc),
+        const SizedBox(height: AppSpacing.md),
+        OrderPreviewCard(state: state),
+        const SizedBox(height: AppSpacing.sm),
+        const _PriceNote(),
+      ],
+    );
+  }
+}
+
+/// "Number of shares", the stepper, and what the user has to trade with.
+class _QuantitySection extends StatelessWidget {
+  const _QuantitySection({required this.state, required this.bloc});
+
+  final TicketReady state;
+  final TradeTicketBloc bloc;
+
+  @override
+  Widget build(BuildContext context) {
+    final evaluation = state.evaluation;
+    final stepDown = evaluation.stepDown;
+    final stepUp = evaluation.stepUp;
+    final (maxHint, availableRow) = switch (state.side) {
+      OrderSide.buy => (
+        TradingStrings.maxBuyHint,
+        TicketValueRow(
+          label: TradingStrings.availableFunds,
+          info: Glossary.availableFunds,
+          value: MoneyFormat.rupees(state.balance),
+        ),
+      ),
+      OrderSide.sell => (
+        TradingStrings.maxSellHint,
+        TicketValueRow(
+          label: TradingStrings.sharesYouOwn,
+          value: TradingStrings.count(state.heldQuantity),
+        ),
+      ),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          TradingStrings.numberOfShares,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        QuantityStepper(
+          text: state.quantityInput,
           errorText: TicketMessages.validation(
-            state.evaluation.validation,
+            evaluation.validation,
             state.symbol,
           ),
-          enabled: editable,
+          enabled: !state.isSubmitting,
           onChanged: (input) => bloc.add(TicketQuantityChanged(input)),
+          onDecrease: stepDown == null
+              ? null
+              : () => bloc.add(const TicketQuantityDecreased()),
+          onIncrease: stepUp == null
+              ? null
+              : () => bloc.add(const TicketQuantityIncreased()),
+          onMax: evaluation.maxForSide < 1
+              ? null
+              : () => bloc.add(const TicketMaxQuantityRequested()),
+          maxHint: maxHint,
         ),
-        const SizedBox(height: AppSpacing.lg),
-        OrderPreviewCard(state: state),
+        availableRow,
+      ],
+    );
+  }
+}
+
+/// The reminder that the estimate is not the execution price.
+class _PriceNote extends StatelessWidget {
+  const _PriceNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.tradingTheme.muted;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.info_outline, color: muted, size: AppSpacing.md),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            TradingStrings.previewNote,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: muted),
+          ),
+        ),
       ],
     );
   }

@@ -26,6 +26,21 @@ abstract final class TicketMessages {
         NoHoldingToSell() => TradingStrings.noHoldingToSell(symbol),
       };
 
+  /// A short reason beside the disabled submit button; the full message
+  /// stays under the quantity field. Null when the input is valid.
+  static String? blockedReason(TicketValidation validation) =>
+      switch (validation) {
+        TicketValid() => null,
+        QuantityEmpty() ||
+        QuantityNotWhole() ||
+        QuantityZero() ||
+        QuantityNegative() ||
+        QuantityAboveMax() => TradingStrings.blockedQuantity,
+        FundsShort() => TradingStrings.blockedFunds,
+        SharesShort() => TradingStrings.blockedShares,
+        NoHoldingToSell() => TradingStrings.blockedNoHolding,
+      };
+
   /// Why the ledger did not execute the order. Nothing changed in any case.
   static String rejection(Failure failure, String symbol) => switch (failure) {
     final OrderFailure orderFailure => switch (orderFailure) {
