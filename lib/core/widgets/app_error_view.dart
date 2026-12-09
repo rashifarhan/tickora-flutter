@@ -15,7 +15,9 @@ class AppErrorView extends StatelessWidget {
   final String title;
   final String message;
   final String actionLabel;
-  final VoidCallback onAction;
+
+  /// Null shows the action disabled, e.g. while a retry is running.
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => AppEmptyState(

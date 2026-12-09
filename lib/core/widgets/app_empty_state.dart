@@ -18,6 +18,8 @@ class AppEmptyState extends StatelessWidget {
   final String title;
   final String message;
   final String? actionLabel;
+
+  /// With [actionLabel] set, a null callback shows the action disabled.
   final VoidCallback? onAction;
 
   static const double _iconSize = 40;
@@ -50,7 +52,7 @@ class AppEmptyState extends StatelessWidget {
                 style: textTheme.bodyMedium?.copyWith(color: muted),
                 textAlign: TextAlign.center,
               ),
-              if (label != null && onAction != null) ...[
+              if (label != null) ...[
                 const SizedBox(height: AppSpacing.lg),
                 OutlinedButton(onPressed: onAction, child: Text(label)),
               ],

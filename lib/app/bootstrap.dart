@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tickora/app/app.dart';
 import 'package:tickora/app/app_bloc_observer.dart';
+import 'package:tickora/app/app_starter.dart';
 import 'package:tickora/app/di/injection.dart';
 import 'package:tickora/app/startup_failure_app.dart';
 import 'package:tickora/core/clock/system_clock.dart';
@@ -25,26 +26,30 @@ Future<void> bootstrap() async {
   const clock = SystemClock();
   const uuid = Uuid();
 
-  try {
-    final factory = DatabaseFactoryProvider.forCurrentPlatform();
-    final database = await AppDatabase.open(
-      factory: factory,
-      path: await DatabaseFactoryProvider.databasePath(factory),
-      clock: clock,
-      newId: uuid.v4,
-    );
-    await configureDependencies(database: database, clock: clock);
-  } on Object catch (error, stackTrace) {
-    AppLogger.error(
-      'Startup failed: database could not be opened',
-      error,
-      stackTrace,
-    );
-    runApp(StartupFailureApp(onRetry: () => unawaited(bootstrap())));
-    return;
-  }
+  final starter = AppStarter(
+    openDatabase: () async {
+      final factory = DatabaseFactoryProvider.forCurrentPlatform();
+      return await AppDatabase.open(
+        factory: factory,
+        path: await DatabaseFactoryProvider.databasePath(factory),
+        clock: clock,
+        newId: uuid.v4,
+      );
+    },
+    registerDependencies: (database) =>
+        configureDependencies(database: database, clock: clock),
+    discardDependencies: discardDependencies,
+  );
 
-  runApp(TickoraApp(router: resolve<GoRouter>()));
+  await _launch(starter);
+}
+
+Future<void> _launch(AppStarter starter) async {
+  if (await starter.start()) {
+    runApp(TickoraApp(router: resolve<GoRouter>()));
+  } else {
+    runApp(StartupFailureApp(onRetry: () => _launch(starter)));
+  }
 }
 
 void _installErrorHandlers() {

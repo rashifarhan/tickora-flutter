@@ -18,8 +18,18 @@ Future<void> configureDependencies({
   _locator
     ..registerSingleton<Clock>(clock)
     ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close())
-    ..registerSingleton<GoRouter>(createAppRouter());
+    ..registerSingleton<GoRouter>(
+      createAppRouter(),
+      dispose: (router) => router.dispose(),
+    );
 }
+
+/// Forgets every registration without disposing it. Used to roll back a
+/// failed startup, which closes what it opened itself.
+Future<void> discardDependencies() => _locator.reset(dispose: false);
+
+/// Disposes every registration (database, router) and clears the locator.
+Future<void> disposeDependencies() => _locator.reset();
 
 /// Resolves a registered dependency. Only `app/` may call this.
 T resolve<T extends Object>() => _locator<T>();
