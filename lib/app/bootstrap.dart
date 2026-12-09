@@ -13,6 +13,7 @@ import 'package:tickora/core/clock/system_clock.dart';
 import 'package:tickora/core/database/app_database.dart';
 import 'package:tickora/core/database/database_factory_provider.dart';
 import 'package:tickora/core/logging/app_logger.dart';
+import 'package:tickora/features/settings/presentation/bloc/settings_cubit.dart';
 import 'package:uuid/uuid.dart';
 
 /// Starts the app: global error handlers, storage, dependencies, first frame.
@@ -47,7 +48,11 @@ Future<void> bootstrap() async {
 Future<void> _launch(AppStarter starter) async {
   if (await starter.start()) {
     runApp(
-      TickoraApp(router: resolve<GoRouter>(), providers: appScopedProviders()),
+      TickoraApp(
+        router: resolve<GoRouter>(),
+        providers: appScopedProviders(),
+        themeMode: selectThemeMode,
+      ),
     );
   } else {
     runApp(StartupFailureApp(onRetry: () => _launch(starter)));

@@ -16,12 +16,17 @@ class TitledScreen extends StatelessWidget {
     required this.title,
     required this.badgeLabel,
     required this.body,
+    this.actions = const [],
     super.key,
   });
 
   final String title;
   final String badgeLabel;
   final Widget body;
+
+  /// Icon buttons at the end of the bar, after the badge. Each takes one
+  /// minimum touch target of width.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -31,6 +36,7 @@ class TitledScreen extends StatelessWidget {
         title: title,
         badgeLabel: badgeLabel,
         width: constraints.maxWidth,
+        actionCount: actions.length,
       );
       final badge = SimulatedBadge(label: badgeLabel);
 
@@ -38,14 +44,17 @@ class TitledScreen extends StatelessWidget {
         appBar: AppBar(
           toolbarHeight: header.toolbarHeight,
           title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-          actions: header.badgeInline
-              ? [
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.md),
-                    child: Center(child: badge),
-                  ),
-                ]
-              : null,
+          actions: [
+            if (header.badgeInline)
+              Padding(
+                padding: EdgeInsets.only(
+                  right: actions.isEmpty ? AppSpacing.md : AppSpacing.xxs,
+                ),
+                child: Center(child: badge),
+              ),
+            ...actions,
+            if (actions.isNotEmpty) const SizedBox(width: AppSpacing.xxs),
+          ],
           bottom: header.badgeInline
               ? null
               : PreferredSize(
@@ -80,6 +89,7 @@ final class _HeaderLayout {
     required String title,
     required String badgeLabel,
     required double width,
+    required int actionCount,
   }) {
     final theme = Theme.of(context);
     final scaler = MediaQuery.textScalerOf(context);
@@ -87,8 +97,12 @@ final class _HeaderLayout {
     final leading = (ModalRoute.of(context)?.canPop ?? false)
         ? kToolbarHeight
         : 0.0;
+    final trailing = actionCount * kMinInteractiveDimension;
     // NavigationToolbar keeps a gap on each side of the title.
-    final available = math.max(0, width - leading - 2 * AppSpacing.md);
+    final available = math.max(
+      0,
+      width - leading - trailing - 2 * AppSpacing.md,
+    );
 
     TextPainter measure(String text, TextStyle? style, {int? maxLines}) =>
         TextPainter(

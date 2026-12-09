@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/core/strings/app_strings.dart';
+import 'package:tickora/core/strings/settings_strings.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/widgets/titled_screen.dart';
 import 'package:tickora/features/home/domain/entities/home_audience.dart';
@@ -27,6 +30,13 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) => TitledScreen(
     title: AppStrings.homeTitle,
     badgeLabel: AppStrings.simulatedMarket,
+    actions: [
+      IconButton(
+        onPressed: () => context.push(AppRoutes.settings),
+        icon: const Icon(Icons.settings_outlined),
+        tooltip: SettingsStrings.openSettings,
+      ),
+    ],
     body: RefreshWhenShown(
       onShown: () => context.read<WatchlistPreviewCubit>().refreshActiveList(),
       child: const _HomeSections(),
