@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'dart:async';
 
-// Temporary entry point; replaced by the app bootstrap.
-void main() => runApp(const SizedBox.shrink());
+import 'package:tickora/app/bootstrap.dart';
+
+void main() => unawaited(bootstrap());
