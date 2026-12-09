@@ -97,20 +97,28 @@ These values are the tokens. Change them here and in `core/theme` together, neve
 | row divider | `#EFEBE2` | `#2A2722` |
 | segment / badge fill | `#E7E1D4` | `#26231F` |
 | accent | `#0F5C4C` | `#6CC4AA` |
+| onAccent (text on accent fill) | `#FFFFFF` | `#07211B` |
+| accentTint (selected wash, soft callouts) | `#E3EFEA` | `#1D332C` |
+| heroFill / onHeroFill (Home hero card) | `#0F5C4C` / `#FFFFFF` | `#134A3E` / `#F1ECE2` |
 | gain | `#127A4B` | `#4CC38A` |
 | loss | `#B3261E` | `#F2766B` |
 | flash gain bg | `#E4F2EA` | `#1B2E24` |
 | flash loss bg | `#FBE7E5` | `#36201D` |
 | colour-blind gain / loss | `#0B63CE` / `#C2410C` | `#5AA6FF` / `#FB923C` |
 
-The primary button is filled with ink and uses the background colour for its text, so it inverts in dark mode.
+**Refresh (decided 2026-12-09 from the user's mockups):** primary buttons and selected states (chips,
+segments, active tab) are filled **accent green** with `onAccent` text, so tappable things read as tappable.
+A selected Sell is filled with loss red. Home's account card is a green hero (`heroFill`). Screen headers put
+"● Simulated market" under the title (`SimulatedLabel`), with help (glossary) and Settings icons on the right.
 On the loss/sell fill in dark mode, use dark text (`#1A0A08`), not white.
 
 **Shape and components**
 - Pills (radius 999) for chips, segmented Buy/Sell, primary buttons and badges. Radius 20 for cards and list
   groups, 12 for inputs. Rows sit inside a rounded card group, not edge to edge.
-- `SimulatedBadge` is a pill in the segment fill with an accent dot. `InfoButton` is a 15px outline ⓘ inside a 44px target.
-- Watchlist editing borrows Signal's pattern: − to remove, ≡ drag handle, Undo bar.
+- `SimulatedLabel` (dot + muted text under the title) marks every screen; `SimulatedBadge`, a pill in the
+  segment fill with an accent dot, stays for inline notices such as the ticket's simulated order. `InfoButton` is a 15px outline ⓘ inside a 44px target.
+- Watchlist editing borrows Signal's pattern behind an **Edit** toggle: rows stay clean until Edit reveals
+  − to remove and ≡ drag handles; Undo bar on removal. Lists switch with chips.
 - Spacing scale: 4, 8, 12, 16, 20, 24, 32.
 
 ## Responsive layout (`core/theme/app_breakpoints.dart`, shared shell)

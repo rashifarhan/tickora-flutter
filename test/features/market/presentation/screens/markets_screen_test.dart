@@ -81,13 +81,13 @@ void main() {
     expect(find.text('₹3,839.40'), findsOneWidget);
   });
 
-  testWidgets('the breadth line follows the session direction of stocks', (
+  testWidgets('the breadth bar follows the session direction of stocks', (
     tester,
   ) async {
     final market = startMarket();
     await pumpMarketsScreen(tester, market);
     expect(
-      find.text(
+      find.bySemanticsLabel(
         MarketStrings.breadth(advancing: 0, declining: 0, unchanged: 10),
       ),
       findsOneWidget,
@@ -99,7 +99,7 @@ void main() {
     await deliver(tester);
 
     expect(
-      find.text(
+      find.bySemanticsLabel(
         MarketStrings.breadth(advancing: 1, declining: 1, unchanged: 8),
       ),
       findsOneWidget,

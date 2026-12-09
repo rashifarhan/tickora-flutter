@@ -23,13 +23,12 @@ void main() {
     return repository;
   }
 
-  /// [finder] limited to the open sheet (the Markets button has the same
-  /// label as the sheet title).
+  /// [finder] limited to the open sheet.
   Finder inSheet(Finder finder) =>
       find.descendant(of: find.byType(BottomSheet), matching: finder);
 
   Future<void> openSheet(WidgetTester tester) async {
-    final button = find.text(MarketStrings.openDiagnostics);
+    final button = find.byTooltip(MarketStrings.openDiagnostics);
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();

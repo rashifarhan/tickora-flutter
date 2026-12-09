@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/core/constants/stock_info.dart';
+import 'package:tickora/core/market/widgets/market_breadth_bar.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/strings/market_strings.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
@@ -15,7 +16,6 @@ import 'package:tickora/features/market/presentation/bloc/markets_cubit.dart';
 import 'package:tickora/features/market/presentation/bloc/markets_state.dart';
 import 'package:tickora/features/market/presentation/widgets/feed_diagnostics_sheet.dart';
 import 'package:tickora/features/market/presentation/widgets/feed_paused_banner.dart';
-import 'package:tickora/features/market/presentation/widgets/market_breadth_text.dart';
 import 'package:tickora/features/market/presentation/widgets/market_row.dart';
 import 'package:tickora/features/market/presentation/widgets/markets_list_header.dart';
 
@@ -30,6 +30,13 @@ class MarketsScreen extends StatelessWidget {
   Widget build(BuildContext context) => TitledScreen(
     title: AppStrings.marketsTitle,
     simulatedLabel: AppStrings.simulatedMarket,
+    actions: [
+      IconButton(
+        onPressed: () => FeedDiagnosticsSheet.show(context),
+        icon: const Icon(Icons.monitor_heart_outlined),
+        tooltip: MarketStrings.openDiagnostics,
+      ),
+    ],
     body: BlocBuilder<MarketsCubit, MarketsState>(
       builder: (context, state) => switch (state) {
         MarketsLoading() => const AppLoadingView(),
@@ -63,8 +70,13 @@ class _MarketsList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        const _Toolbar(),
-        const SizedBox(height: AppSpacing.xs),
+        const Card(
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: LiveMarketBreadthBar(),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
         FeedPausedBanner(onResume: context.read<MarketsCubit>().feedResumed),
         Card(
           clipBehavior: Clip.antiAlias,
@@ -88,22 +100,4 @@ class _MarketsList extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Toolbar extends StatelessWidget {
-  const _Toolbar();
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    alignment: WrapAlignment.spaceBetween,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      const MarketBreadthText(),
-      TextButton.icon(
-        onPressed: () => FeedDiagnosticsSheet.show(context),
-        icon: const Icon(Icons.monitor_heart_outlined),
-        label: const Text(MarketStrings.openDiagnostics),
-      ),
-    ],
-  );
 }
