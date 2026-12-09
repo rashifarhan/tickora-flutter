@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tickora/app/app.dart';
+import 'package:tickora/app/router/app_pages.dart';
 import 'package:tickora/app/router/app_router.dart';
 import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/app/startup_failure_app.dart';
@@ -12,10 +13,11 @@ import '../helpers/layout_matrix.dart';
 /// Root rule 15: every screen at every size, text scale and brightness.
 void main() {
   final routes = <String, String>{
+    AppRoutes.home: AppStrings.homeTitle,
     AppRoutes.watchlist: AppStrings.watchlistsTitle,
     AppRoutes.markets: AppStrings.marketsTitle,
-    AppRoutes.holdings: AppStrings.holdingsTitle,
-    AppRoutes.orders: AppStrings.ordersTitle,
+    AppRoutes.portfolio: AppStrings.portfolioTitle,
+    AppRoutes.portfolioOrders: AppStrings.ordersTitle,
     AppRoutes.tradeFor('BHARTIARTL'): 'BHARTIARTL',
     AppRoutes.confirmationFor('order-1'): AppStrings.orderConfirmationTitle,
     AppRoutes.settings: AppStrings.settingsTitle,
@@ -24,7 +26,8 @@ void main() {
 
   for (final MapEntry(key: location, value: title) in routes.entries) {
     testLayoutMatrix('$location lays out', (tester, layout) async {
-      final router = createAppRouter()..go(location);
+      final router = createAppRouter(const AppPages.placeholders())
+        ..go(location);
       addTearDown(router.dispose);
       await tester.pumpWidget(TickoraApp(router: router));
       await tester.pumpAndSettle();
@@ -37,7 +40,7 @@ void main() {
     tester,
     layout,
   ) async {
-    final router = createAppRouter();
+    final router = createAppRouter(const AppPages.placeholders());
     addTearDown(router.dispose);
     await tester.pumpWidget(TickoraApp(router: router));
     await tester.pumpAndSettle();
@@ -65,7 +68,7 @@ void main() {
       ..physicalSize = const Size(1280, 800)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final router = createAppRouter();
+    final router = createAppRouter(const AppPages.placeholders());
     addTearDown(router.dispose);
 
     await tester.pumpWidget(TickoraApp(router: router));
@@ -80,7 +83,7 @@ void main() {
       ..physicalSize = const Size(1024, 768)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final router = createAppRouter();
+    final router = createAppRouter(const AppPages.placeholders());
     addTearDown(router.dispose);
 
     await tester.pumpWidget(TickoraApp(router: router));
@@ -88,14 +91,14 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(NavigationRail),
-        matching: find.text(AppStrings.navOrders),
+        matching: find.text(AppStrings.navPortfolio),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
-      AppRoutes.orders,
+      AppRoutes.portfolio,
     );
   });
 }

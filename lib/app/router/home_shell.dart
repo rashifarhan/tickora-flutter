@@ -3,14 +3,16 @@ import 'package:go_router/go_router.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/theme/app_breakpoints.dart';
 
-/// Navigation around the four tab branches: a bottom bar on compact widths,
-/// a rail from [AppBreakpoints.medium] up. Same destinations, same order.
+/// Navigation around the four tab branches (navigation B): a bottom bar on
+/// compact widths, a rail from [AppBreakpoints.medium] up. Same
+/// destinations, same order.
 class HomeShell extends StatelessWidget {
   const HomeShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   static const List<_Destination> _destinations = [
+    _Destination(Icons.home_outlined, Icons.home, AppStrings.navHome),
     _Destination(
       Icons.bookmark_border,
       Icons.bookmark,
@@ -20,12 +22,7 @@ class HomeShell extends StatelessWidget {
     _Destination(
       Icons.account_balance_wallet_outlined,
       Icons.account_balance_wallet,
-      AppStrings.navHoldings,
-    ),
-    _Destination(
-      Icons.receipt_long_outlined,
-      Icons.receipt_long,
-      AppStrings.navOrders,
+      AppStrings.navPortfolio,
     ),
   ];
 

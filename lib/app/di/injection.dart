@@ -1,6 +1,14 @@
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tickora/app/di/app_provider.dart';
+import 'package:tickora/app/di/modules/home_module.dart';
+import 'package:tickora/app/di/modules/market_module.dart';
+import 'package:tickora/app/di/modules/portfolio_module.dart';
+import 'package:tickora/app/di/modules/settings_module.dart';
+import 'package:tickora/app/di/modules/trading_module.dart';
+import 'package:tickora/app/di/modules/watchlist_module.dart';
 import 'package:tickora/app/router/app_router.dart';
+import 'package:tickora/app/router/pages/production_pages.dart';
 import 'package:tickora/core/clock/clock.dart';
 import 'package:tickora/core/database/app_database.dart';
 
@@ -8,8 +16,8 @@ import 'package:tickora/core/database/app_database.dart';
 /// locator; everything else receives its dependencies through constructors.
 final GetIt _locator = GetIt.instance;
 
-/// Registers app-wide singletons. Feature repositories and the market feed
-/// are added here as their issues land.
+/// Registers app-wide singletons, then each feature's module. Features add
+/// their registrations in `modules/<feature>_module.dart`, not here.
 Future<void> configureDependencies({
   required AppDatabase database,
   required Clock clock,
@@ -17,12 +25,31 @@ Future<void> configureDependencies({
   await _locator.reset();
   _locator
     ..registerSingleton<Clock>(clock)
-    ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close())
-    ..registerSingleton<GoRouter>(
-      createAppRouter(),
-      dispose: (router) => router.dispose(),
-    );
+    ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close());
+
+  // Market first: the ledger captures prices from it.
+  registerMarketModule(_locator);
+  registerTradingModule(_locator);
+  registerWatchlistModule(_locator);
+  registerPortfolioModule(_locator);
+  registerSettingsModule(_locator);
+  registerHomeModule(_locator);
+
+  _locator.registerSingleton<GoRouter>(
+    createAppRouter(productionPages),
+    dispose: (router) => router.dispose(),
+  );
 }
+
+/// Blocs shared by every route, provided above the router.
+List<AppProvider> appScopedProviders() => [
+  ...marketAppProviders(_locator),
+  ...tradingAppProviders(_locator),
+  ...watchlistAppProviders(_locator),
+  ...portfolioAppProviders(_locator),
+  ...settingsAppProviders(_locator),
+  ...homeAppProviders(_locator),
+];
 
 /// Forgets every registration without disposing it. Used to roll back a
 /// failed startup, which closes what it opened itself.

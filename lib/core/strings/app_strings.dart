@@ -6,14 +6,16 @@ abstract final class AppStrings {
   static const String appTitle = 'Tickora';
 
   // Navigation
+  static const String navHome = 'Home';
   static const String navWatchlist = 'Watchlist';
   static const String navMarkets = 'Markets';
-  static const String navHoldings = 'Holdings';
-  static const String navOrders = 'Orders';
+  static const String navPortfolio = 'Portfolio';
 
   // Screen titles
+  static const String homeTitle = 'Home';
   static const String watchlistsTitle = 'Watchlists';
   static const String marketsTitle = 'Markets';
+  static const String portfolioTitle = 'Portfolio';
   static const String holdingsTitle = 'Holdings';
   static const String ordersTitle = 'Orders';
   static const String orderConfirmationTitle = 'Order placed';

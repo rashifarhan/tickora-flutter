@@ -46,7 +46,9 @@ Future<void> bootstrap() async {
 
 Future<void> _launch(AppStarter starter) async {
   if (await starter.start()) {
-    runApp(TickoraApp(router: resolve<GoRouter>()));
+    runApp(
+      TickoraApp(router: resolve<GoRouter>(), providers: appScopedProviders()),
+    );
   } else {
     runApp(StartupFailureApp(onRetry: () => _launch(starter)));
   }

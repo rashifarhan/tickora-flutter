@@ -1,10 +1,12 @@
 /// Route paths. Widgets navigate with these constants and builders, never
 /// string literals. Routes carry IDs only, never objects.
 abstract final class AppRoutes {
+  // Tabs (navigation B).
+  static const String home = '/home';
   static const String watchlist = '/watchlist';
   static const String markets = '/markets';
-  static const String holdings = '/holdings';
-  static const String orders = '/orders';
+  static const String portfolio = '/portfolio';
+
   static const String settings = '/settings';
 
   static const String symbolParam = 'symbol';
@@ -12,7 +14,15 @@ abstract final class AppRoutes {
   static const String trade = '/trade/:$symbolParam';
   static const String confirmation = '/confirmation/:$orderIdParam';
 
-  static const String initial = watchlist;
+  /// Query parameter on [portfolio] that opens the Orders segment.
+  static const String portfolioViewParam = 'view';
+  static const String portfolioOrdersValue = 'orders';
+
+  /// Portfolio tab opened on the Orders segment.
+  static const String portfolioOrders =
+      '$portfolio?$portfolioViewParam=$portfolioOrdersValue';
+
+  static const String initial = home;
 
   static String tradeFor(String symbol) =>
       '/trade/${Uri.encodeComponent(symbol)}';

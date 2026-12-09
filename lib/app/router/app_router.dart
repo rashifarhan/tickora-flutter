@@ -1,31 +1,32 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:tickora/app/router/app_pages.dart';
 import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/app/router/home_shell.dart';
 import 'package:tickora/app/router/not_found_screen.dart';
 import 'package:tickora/core/constants/stock_catalog.dart';
-import 'package:tickora/features/market/presentation/screens/markets_screen.dart';
-import 'package:tickora/features/orders/presentation/screens/order_confirmation_screen.dart';
-import 'package:tickora/features/orders/presentation/screens/orders_screen.dart';
-import 'package:tickora/features/portfolio/presentation/screens/holdings_screen.dart';
-import 'package:tickora/features/settings/presentation/screens/settings_screen.dart';
-import 'package:tickora/features/trading/presentation/screens/trade_screen.dart';
-import 'package:tickora/features/watchlist/presentation/screens/watchlist_screen.dart';
 
 /// All routes live here. Tabs use a stateful shell so each tab keeps its own
 /// navigation stack and scroll position. Full-screen flows (ticket,
 /// confirmation, settings) sit above the shell on the root navigator.
-GoRouter createAppRouter() => GoRouter(
+GoRouter createAppRouter(AppPages pages) => GoRouter(
   initialLocation: AppRoutes.initial,
   errorBuilder: (context, state) => const NotFoundScreen(),
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => HomeShell(navigationShell: shell),
       branches: [
-        _tab(AppRoutes.watchlist, const WatchlistScreen()),
-        _tab(AppRoutes.markets, const MarketsScreen()),
-        _tab(AppRoutes.holdings, const HoldingsScreen()),
-        _tab(AppRoutes.orders, const OrdersScreen()),
+        _tab(AppRoutes.home, (_) => pages.home()),
+        _tab(AppRoutes.watchlist, (_) => pages.watchlist()),
+        _tab(AppRoutes.markets, (_) => pages.markets()),
+        _tab(
+          AppRoutes.portfolio,
+          (state) => pages.portfolio(
+            showOrders:
+                state.uri.queryParameters[AppRoutes.portfolioViewParam] ==
+                AppRoutes.portfolioOrdersValue,
+          ),
+        ),
       ],
     ),
     GoRoute(
@@ -36,7 +37,7 @@ GoRouter createAppRouter() => GoRouter(
         if (symbol == null || !StockCatalog.contains(symbol)) {
           return const NotFoundScreen();
         }
-        return TradeScreen(symbol: symbol);
+        return pages.trade(symbol);
       },
     ),
     GoRoute(
@@ -44,16 +45,17 @@ GoRouter createAppRouter() => GoRouter(
       builder: (context, state) {
         final orderId = state.pathParameters[AppRoutes.orderIdParam];
         if (orderId == null || orderId.isEmpty) return const NotFoundScreen();
-        return OrderConfirmationScreen(orderId: orderId);
+        return pages.confirmation(orderId);
       },
     ),
     GoRoute(
       path: AppRoutes.settings,
-      builder: (context, state) => const SettingsScreen(),
+      builder: (context, state) => pages.settings(),
     ),
   ],
 );
 
-StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
-  routes: [GoRoute(path: path, builder: (context, state) => screen)],
-);
+StatefulShellBranch _tab(String path, Widget Function(GoRouterState) page) =>
+    StatefulShellBranch(
+      routes: [GoRoute(path: path, builder: (context, state) => page(state))],
+    );
