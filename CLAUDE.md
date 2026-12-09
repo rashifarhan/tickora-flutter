@@ -60,6 +60,12 @@ never assume. A check is "passing" only after it has actually run.
     criterion or removes reviewer friction, and only after the mandatory features and their tests are done.
     Out of scope for this deadline: charts/sparklines, auth, backend, AI, learning hub.
 
+15. **Responsive and text-scale safe, on every screen.** Each screen works from a 320 dp phone to tablet and
+    desktop windows, in portrait and landscape, and with system text from small (0.85×) to large (2.0×).
+    Layout adapts at the breakpoints in `core/theme` (`AppBreakpoints`), never with fixed widths or device-type
+    checks: content keeps a readable max width on wide screens, and navigation becomes a rail from 600 dp.
+    Text never shrinks to fit; wrap, reflow or ellipsize instead. Design each screen this way from the start,
+    not as a retrofit. See `lib/core/CLAUDE.md` (Responsive layout) and `test/CLAUDE.md` (layout matrix).
 ## Dart style
 
 - `final` by default; `const` constructors and widgets wherever possible.

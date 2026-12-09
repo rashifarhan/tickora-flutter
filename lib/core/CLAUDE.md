@@ -113,6 +113,22 @@ On the loss/sell fill in dark mode, use dark text (`#1A0A08`), not white.
 - Watchlist editing borrows Signal's pattern: − to remove, ≡ drag handle, Undo bar.
 - Spacing scale: 4, 8, 12, 16, 20, 24, 32.
 
+## Responsive layout (`core/theme/app_breakpoints.dart`, shared shell)
+
+- Breakpoints follow Material window size classes on the **available width** (`MediaQuery.sizeOf` or
+  `LayoutBuilder`), never on device type or platform: **compact** < 600 dp, **medium** 600–839 dp,
+  **expanded** ≥ 840 dp. Names and values live only in `AppBreakpoints`.
+- Navigation: bottom `NavigationBar` when compact; `NavigationRail` (labels always visible) when medium or
+  expanded. The same destinations and order in both.
+- Content width: lists, forms and the ticket are centred and capped at `AppBreakpoints.contentMaxWidth`
+  (720 dp) so rows never stretch across a desktop window. Optional two-pane (list + detail) only at expanded,
+  only after the mandatory features, and only if it adds value.
+- Landscape and short heights: forms and the ticket scroll; the submit action stays reachable above the keyboard.
+- Text scale: support 0.85× to 2.0×. Never clamp or override `TextScaler`. At large scale, reflow
+  (stack the label above the value, let rows grow taller) instead of shrinking. `FittedBox` is allowed only for
+  a single numeric value that would otherwise clip, never for labels or body copy.
+- No fixed heights on anything that contains text. Fixed sizes are allowed only for icons, dots and dividers.
+
 ## Theme (`core/theme`)
 
 - Screens use `Theme.of(context)` and `context.tradingTheme` (ThemeExtension) only. Never `Color(0x…)`,
@@ -129,7 +145,8 @@ On the loss/sell fill in dark mode, use dark text (`#1A0A08`), not white.
 ## Shared widgets (`core/widgets`)
 
 - Only generic, feature-agnostic widgets. If it knows what a holding or watchlist is, it belongs in a feature.
-- Must work at text scale 2.0 without overflow (ellipsis / `FittedBox` on numbers).
+- Must work at 320 dp to desktop widths and text scale 0.85×–2.0× without overflow (reflow or ellipsis;
+  `FittedBox` only on a lone number).
 - Guidance widgets live here and are reused everywhere: `InfoButton` (ⓘ, ≥44px target, semantic label),
   `TermExplanationSheet` (bottom sheet fed by `Glossary`), `ContextualHint` (dismissible, hidden when guidance
   is off), `SimulatedBadge` ("Simulated market · Virtual funds").

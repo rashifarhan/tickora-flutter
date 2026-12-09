@@ -15,7 +15,10 @@ Shared fakes and builders live in `test/helpers/` (`FakeClock`, `FakeMarketRepos
 - Mock only at boundaries you own (repository interfaces) with `mocktail`. Don't mock `Money` or entities.
 - One behaviour per test; name it as a sentence: `'blocks buy when value exceeds balance by 1 paisa'`.
 - Assert on exact paise ints, not formatted strings (except in formatter tests).
-- Widget tests pump both themes for key screens and text scale 2.0 for dense rows.
+- **Layout matrix:** every screen's widget test runs widths 320, 390, 768 and 1280 dp (plus a landscape phone
+  for screens with forms), text scale 0.85 / 1.0 / 2.0, and light and dark. It asserts no overflow or exception
+  (`tester.takeException()` is null) and the right navigation (bar below 600 dp, rail from 600 dp). One shared
+  helper in `test/helpers/` drives the matrix, so screens don't hand-roll it.
 - Tests must be deterministic and run offline in < 60 s total.
 
 ## Must-have scenarios (map to assignment)

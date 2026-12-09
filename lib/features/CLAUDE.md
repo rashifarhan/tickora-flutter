@@ -36,7 +36,9 @@ Features: `market`, `watchlist`, `trading` (ticket, wallet, order execution), `p
 - Render loading / empty / error / data from a sealed state, with an exhaustive `switch`.
 - Be stateless where possible; local UI state (text controllers, animation) only in small `StatefulWidget`s.
 - Dispatch intents as named events or cubit methods (`watchlistRenamed(id, name)`), not generic setters.
-- Survive text scale 2.0, a 320-pt-wide screen, light and dark themes.
+- Be responsive (root rule 15): 320 dp phone to tablet and desktop widths, portrait and landscape, text scale
+  0.85×–2.0×, light and dark. Use `AppBreakpoints` and the max content width; adapt the layout at breakpoints
+  rather than scaling it down. Decide the compact, medium and expanded layout when the screen is designed.
 
 ## Feature-specific behaviour (acceptance rules)
 
