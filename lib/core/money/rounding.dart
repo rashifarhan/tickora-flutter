@@ -4,9 +4,10 @@
 /// (`2.5 -> 3`, `-2.5 -> -3`). Integer-only, so results are exact and
 /// reproducible on every platform.
 ///
-/// Returns 0 when [denominator] is 0. Callers use this for ratios such as
-/// P&L % on a zero cost basis, where "no change" is the meaningful answer;
-/// it never throws.
+/// Returns 0 when [denominator] is 0, so it never throws. That default is
+/// meant for display ratios only (see `Bps.ratio`). Code that moves money
+/// validates its denominator first instead of relying on it, as
+/// `Money.proportion` does.
 int divideRounded(int numerator, int denominator) {
   if (denominator == 0) return 0;
 

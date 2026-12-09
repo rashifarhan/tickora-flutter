@@ -34,7 +34,9 @@ core/
 
 - `Money` wraps an `int paise`. Arithmetic: `+`, `-`, `* int qty`, comparison. No `Money * double`.
 - Division and ratios go through **one** helper: `divideRounded(numerator, denominator)` using
-  round-half-up away from zero. Guard `denominator == 0` and return zero or a `Failure`, never throw.
+  round-half-up away from zero. It returns 0 for a zero denominator and never throws; that default is for
+  display ratios (`Bps`) only. Anything that moves money validates its inputs first: `Money.proportion(part, whole)`
+  returns `null` unless `0 <= part <= whole` and `whole > 0`, and callers turn that into a `Failure`.
 - Percentages are `Bps` (int basis points): `changeBps = divideRounded(change * 10000, base)`.
   Display `Bps(125)` as `+1.25%`.
 - Average cost is **derived** (`costBasisPaise / quantity`, rounded) for display only; never stored.

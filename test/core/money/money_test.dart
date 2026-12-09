@@ -42,17 +42,32 @@ void main() {
     group('proportion', () {
       test('allocates cost basis for a partial sell', () {
         // 3 shares cost 1000 paise; selling 1 removes 333.33 -> 333.
-        expect(const Money(1000).proportion(1, 3).paise, 333);
+        expect(const Money(1000).proportion(1, 3), const Money(333));
         // Selling 2 of 3 removes 666.67 -> 667.
-        expect(const Money(1000).proportion(2, 3).paise, 667);
+        expect(const Money(1000).proportion(2, 3), const Money(667));
       });
 
       test('returns the full amount for the whole quantity', () {
-        expect(const Money(73725).proportion(3, 3).paise, 73725);
+        expect(const Money(73725).proportion(3, 3), const Money(73725));
       });
 
-      test('returns zero for a zero denominator', () {
-        expect(const Money(500).proportion(1, 0).paise, 0);
+      test('is null when there are no units to allocate from', () {
+        expect(const Money(500).proportion(1, 0), isNull);
+        expect(const Money(500).proportion(0, 0), isNull);
+      });
+
+      test('is null when the part exceeds the whole', () {
+        // Selling 4 shares out of a 3-share holding must not compute a cost.
+        expect(const Money(1000).proportion(4, 3), isNull);
+      });
+
+      test('is null for a negative part or whole', () {
+        expect(const Money(1000).proportion(-1, 3), isNull);
+        expect(const Money(1000).proportion(1, -3), isNull);
+      });
+
+      test('is zero for a zero part', () {
+        expect(const Money(1000).proportion(0, 3), const Money.zero());
       });
     });
 

@@ -34,13 +34,23 @@ final class Money extends Equatable implements Comparable<Money> {
   /// The value of [quantity] units at this price.
   Money times(int quantity) => Money(paise * quantity);
 
-  /// This amount scaled by `numerator / denominator`, rounded by the shared
-  /// rule. Used for proportional cost allocation on partial sells.
-  Money proportion(int numerator, int denominator) =>
-      Money(divideRounded(paise * numerator, denominator));
+  /// The share of this amount that belongs to [part] out of [whole] units,
+  /// rounded by the shared rule. Used to move cost basis out of a holding on
+  /// a partial sell: `costBasis.proportion(sold, held)`.
+  ///
+  /// Returns null unless `0 <= part <= whole` and `whole > 0`. Selling from
+  /// an empty holding, or more shares than are held, is a bug or an invalid
+  /// order, so it must not quietly produce ₹0; the nullable result forces the
+  /// caller to handle it.
+  Money? proportion(int part, int whole) {
+    if (whole <= 0 || part < 0 || part > whole) return null;
+    return Money(divideRounded(paise * part, whole));
+  }
 
   /// How many whole units priced at [unitPrice] this amount can pay for.
-  /// Returns 0 for a non-positive [unitPrice].
+  ///
+  /// A non-positive price or balance yields 0. That is fail-safe: it can only
+  /// block a purchase, never allow one.
   int wholeUnitsAt(Money unitPrice) =>
       unitPrice.paise <= 0 || paise <= 0 ? 0 : paise ~/ unitPrice.paise;
 
