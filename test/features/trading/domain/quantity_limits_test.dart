@@ -61,10 +61,7 @@ void main() {
     });
 
     test('is capped at the per-order maximum', () {
-      expect(
-        maxFor(side: OrderSide.sell, heldQuantity: 500, maxQuantity: 100),
-        100,
-      );
+      expect(maxFor(side: OrderSide.sell, heldQuantity: 500), 100);
     });
   });
 
