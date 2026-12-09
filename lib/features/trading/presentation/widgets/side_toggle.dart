@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:tickora/core/strings/glossary.dart';
 import 'package:tickora/core/strings/trading_strings.dart';
 import 'package:tickora/core/theme/app_radii.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
-import 'package:tickora/core/widgets/info_button.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
 
-/// The Buy / Sell segmented pill, labelled as a market order.
+/// The full-width Buy / Sell pill.
+///
+/// The selected side is filled in its own colour (accent green for Buy,
+/// loss red for Sell), so the side is obvious before reading the button.
+/// Screen readers hear it as a group of two mutually exclusive options.
 class SideToggle extends StatelessWidget {
   const SideToggle({required this.side, required this.onChanged, super.key});
 
@@ -18,51 +20,33 @@ class SideToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final trading = context.tradingTheme;
+    final theme = Theme.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                TradingStrings.marketOrder,
-                style: textTheme.labelLarge?.copyWith(
-                  color: trading.secondaryText,
-                ),
-              ),
-            ),
-            const InfoButton(entry: Glossary.marketOrder),
-          ],
+    return Semantics(
+      container: true,
+      label: TradingStrings.sideLabel,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: AppRadii.pill,
+          border: Border.all(color: theme.colorScheme.outline),
         ),
-        Semantics(
-          container: true,
-          label: TradingStrings.sideLabel,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: trading.segmentFill,
-              borderRadius: AppRadii.pill,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xxs),
-              child: Row(
-                children: [
-                  for (final option in OrderSide.values)
-                    Expanded(
-                      child: _Segment(
-                        side: option,
-                        selected: option == side,
-                        onChanged: onChanged,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xxs),
+          child: Row(
+            children: [
+              for (final option in OrderSide.values)
+                Expanded(
+                  child: _Segment(
+                    side: option,
+                    selected: option == side,
+                    onChanged: onChanged,
+                  ),
+                ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -81,20 +65,19 @@ class _Segment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final trading = context.tradingTheme;
     final onChanged = this.onChanged;
-    final label = switch (side) {
-      OrderSide.buy => TradingStrings.buy,
-      OrderSide.sell => TradingStrings.sell,
+    final (label, fill, onFill) = switch (side) {
+      OrderSide.buy => (TradingStrings.buy, trading.accent, trading.onAccent),
+      OrderSide.sell => (TradingStrings.sell, trading.loss, trading.onLossFill),
     };
 
     return Semantics(
-      button: true,
-      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
       enabled: onChanged != null,
       child: Material(
-        color: selected
-            ? theme.colorScheme.surfaceContainerLowest
-            : Colors.transparent,
+        color: selected ? fill : Colors.transparent,
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.pill),
         child: InkWell(
           customBorder: const RoundedRectangleBorder(
@@ -106,18 +89,13 @@ class _Segment extends StatelessWidget {
               minHeight: AppSpacing.minTouchTarget,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xs,
-                vertical: AppSpacing.xs,
-              ),
+              padding: const EdgeInsets.all(AppSpacing.xs),
               child: Center(
                 child: Text(
                   label,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: selected
-                        ? theme.colorScheme.onSurface
-                        : context.tradingTheme.secondaryText,
+                    color: selected ? onFill : trading.secondaryText,
                   ),
                 ),
               ),

@@ -6,9 +6,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/core/strings/app_strings.dart';
+import 'package:tickora/core/strings/glossary.dart';
 import 'package:tickora/core/strings/trading_strings.dart';
 import 'package:tickora/core/widgets/app_error_view.dart';
 import 'package:tickora/core/widgets/app_loading_view.dart';
+import 'package:tickora/core/widgets/info_button.dart';
 import 'package:tickora/core/widgets/titled_screen.dart';
 import 'package:tickora/features/trading/presentation/bloc/ticket_status.dart';
 import 'package:tickora/features/trading/presentation/bloc/trade_ticket_bloc.dart';
@@ -19,13 +21,17 @@ import 'package:tickora/features/trading/presentation/widgets/ticket_form.dart';
 class TradeScreen extends StatelessWidget {
   const TradeScreen({required this.symbol, super.key});
 
-  /// A symbol already validated against the catalog by the router.
+  /// A symbol already validated against the catalog by the router. The
+  /// bloc above reads the ticket's quote for it.
   final String symbol;
 
   @override
   Widget build(BuildContext context) => TitledScreen(
-    title: symbol,
-    simulatedLabel: AppStrings.virtualFunds,
+    // The stock is named in the ticket's own header; the bar names the order
+    // type, which is the only one the simulated market supports.
+    title: TradingStrings.marketOrder,
+    simulatedLabel: AppStrings.simulatedMarket,
+    actions: const [InfoButton(entry: Glossary.marketOrder)],
     body: BlocConsumer<TradeTicketBloc, TradeTicketState>(
       listenWhen: (previous, current) => previous.status != current.status,
       listener: _onStatusChanged,

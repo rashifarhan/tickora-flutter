@@ -48,6 +48,16 @@ class TradeTicketBloc extends Bloc<TradeTicketEvent, TradeTicketState> {
     on<TicketHoldingsUpdated>(_onHoldingsUpdated);
     on<TicketSideChanged>(_onSideChanged);
     on<TicketQuantityChanged>(_onQuantityChanged);
+    on<TicketQuantityIncreased>(
+      (event, emit) => _setQuantity(emit, (e) => e.stepUp),
+    );
+    on<TicketQuantityDecreased>(
+      (event, emit) => _setQuantity(emit, (e) => e.stepDown),
+    );
+    on<TicketMaxQuantityRequested>(
+      (event, emit) =>
+          _setQuantity(emit, (e) => e.maxForSide >= 1 ? e.maxForSide : null),
+    );
     on<TicketSubmitted>(_onSubmitted, transformer: droppable());
 
     _subscriptions = [
@@ -135,6 +145,21 @@ class TradeTicketBloc extends Bloc<TradeTicketEvent, TradeTicketState> {
     Emitter<TradeTicketState> emit,
   ) {
     _input = event.input;
+    _userEdited();
+    emit(_compose());
+  }
+
+  /// Replaces the input with the quantity [pick] chooses from the current
+  /// evaluation; does nothing when it chooses none or while submitting.
+  void _setQuantity(
+    Emitter<TradeTicketState> emit,
+    int? Function(TicketEvaluation evaluation) pick,
+  ) {
+    final current = state;
+    if (current is! TicketReady || current.isSubmitting) return;
+    final quantity = pick(current.evaluation);
+    if (quantity == null) return;
+    _input = '$quantity';
     _userEdited();
     emit(_compose());
   }

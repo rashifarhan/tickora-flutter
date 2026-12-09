@@ -23,10 +23,22 @@ abstract final class TradingStrings {
   static const String pricePerShare = 'Price per share';
   static const String feedPausedPrice = 'Last price · market paused';
 
+  /// `▲ +₹12.50 (+0.87%)`.
+  static String sessionChange({
+    required String arrow,
+    required String amount,
+    required String percent,
+  }) => '$arrow $amount ($percent)';
+
   // Quantity
-  static const String quantityLabel = 'Quantity (whole shares)';
-  static String maxBuyable(int value) => 'Max buyable: ${count(value)}';
-  static String youHold(int value) => 'You hold: ${count(value)}';
+  static const String numberOfShares = 'Number of shares';
+  static const String oneShareFewer = 'One share fewer';
+  static const String oneShareMore = 'One share more';
+  static const String max = 'Max';
+  static const String maxBuyHint = 'Fill in the most shares you can buy';
+  static const String maxSellHint = 'Fill in all the shares you own';
+  static const String availableFunds = 'Available virtual funds';
+  static const String sharesYouOwn = 'Shares you own';
 
   // Inline validation
   static const String quantityEmpty =
@@ -71,24 +83,43 @@ abstract final class TradingStrings {
   static const String rejectedNotSaved =
       'The order could not be saved, so nothing changed. Try again.';
 
-  // Preview
+  // Summary
   static const String previewTitle = 'What this order does';
   static const String simulatedOrder = 'Simulated order';
   static const String previewQuantity = 'Quantity';
-  static const String previewTotal = 'Estimated total';
-  static const String previewFunds = 'Virtual funds';
-  static const String previewHeld = 'Shares held';
+  static const String previewTotal = 'Estimated order value';
+  static const String previewRemainingFunds = 'Remaining virtual funds';
+  static const String previewFundsAfterSale = 'Virtual funds after sale';
+  static const String previewMaxBuyable = 'Maximum you can buy';
+  static const String previewHeld = 'Shares you own';
   static const String previewProceeds = 'Estimated proceeds';
   static const String previewNotAvailable = '—';
   static const String previewNote =
-      'The final price is the live price at the moment you submit, so the '
-      'total can differ slightly from this estimate.';
+      'Final price may change before you submit: the order uses the live '
+      'price at that moment.';
   static String nowToAfter(String now, String after) => '$now → $after';
 
   // Submit
-  static const String placeBuyOrder = 'Place buy order';
-  static const String placeSellOrder = 'Place sell order';
+  /// "Buy 10 shares", "Buy 1 share", or "Buy shares" before a valid number.
+  static String buyShares(int? quantity) => _act(buy, quantity);
+
+  /// "Sell 10 shares", "Sell 1 share", or "Sell shares" before a valid number.
+  static String sellShares(int? quantity) => _act(sell, quantity);
+
+  static String _act(String verb, int? quantity) =>
+      quantity == null ? '$verb shares' : '$verb ${shares(quantity)}';
+
   static const String placingOrder = 'Placing order…';
+
+  // Why submit is unavailable, shown beside the disabled button.
+  static const String blockedQuantity =
+      'Enter a valid number of shares to continue.';
+  static const String blockedFunds =
+      'Not enough virtual funds for this many shares. Lower the number.';
+  static const String blockedShares =
+      'You cannot sell more shares than you own. Lower the number.';
+  static const String blockedNoHolding =
+      'You have no shares of this stock to sell.';
 
   // Unavailable ticket
   static const String unknownSymbolTitle = 'Stock not found';
