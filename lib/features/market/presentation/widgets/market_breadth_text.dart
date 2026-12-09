@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tickora/core/market/market_breadth.dart';
 import 'package:tickora/core/market/market_cubit.dart';
 import 'package:tickora/core/market/market_snapshot.dart';
 import 'package:tickora/core/strings/market_strings.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
-import 'package:tickora/features/market/presentation/bloc/market_breadth.dart';
 
 /// `▲ 6 up · ▼ 3 down · 1 unchanged`. Its own small selector: it rebuilds
 /// only when a count changes, never the list around it.
