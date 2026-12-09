@@ -30,6 +30,11 @@ abstract final class AppStrings {
   static const String simulatedMarketAndFunds =
       'Simulated market · Virtual funds';
 
+  // Guidance
+  static String explainTerm(String term) => 'What is $term?';
+  static const String close = 'Close';
+  static const String loading = 'Loading';
+
   // Prices
   static const String priceUnavailable = '—';
   static const String arrowUp = '▲';
