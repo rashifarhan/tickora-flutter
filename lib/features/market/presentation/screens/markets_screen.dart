@@ -13,6 +13,7 @@ import 'package:tickora/core/widgets/app_loading_view.dart';
 import 'package:tickora/core/widgets/titled_screen.dart';
 import 'package:tickora/features/market/presentation/bloc/markets_cubit.dart';
 import 'package:tickora/features/market/presentation/bloc/markets_state.dart';
+import 'package:tickora/features/market/presentation/widgets/feed_diagnostics_sheet.dart';
 import 'package:tickora/features/market/presentation/widgets/feed_paused_banner.dart';
 import 'package:tickora/features/market/presentation/widgets/market_breadth_text.dart';
 import 'package:tickora/features/market/presentation/widgets/market_row.dart';
@@ -93,9 +94,16 @@ class _Toolbar extends StatelessWidget {
   const _Toolbar();
 
   @override
-  Widget build(BuildContext context) => const Wrap(
+  Widget build(BuildContext context) => Wrap(
     alignment: WrapAlignment.spaceBetween,
     crossAxisAlignment: WrapCrossAlignment.center,
-    children: [MarketBreadthText()],
+    children: [
+      const MarketBreadthText(),
+      TextButton.icon(
+        onPressed: () => FeedDiagnosticsSheet.show(context),
+        icon: const Icon(Icons.monitor_heart_outlined),
+        label: const Text(MarketStrings.openDiagnostics),
+      ),
+    ],
   );
 }
