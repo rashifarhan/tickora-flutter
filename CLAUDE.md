@@ -37,7 +37,7 @@ never assume. A check is "passing" only after it has actually run.
 5. **No business logic in widgets.** Widgets render state and dispatch intents. Validation, math, sorting and
    persistence live in domain/BLoC.
 6. **No hardcoded design values in screens.** Colours, text styles, spacing, radii, durations come from
-   `core/theme` (`AppColors`, `AppTypography`, `AppSpacing`, `TradingTheme` extension).
+   `core/theme` (`AppPalette`, `AppTypography`, `AppSpacing`, `TradingTheme` extension).
    The design is decided: **Ledger, font option A** (Fraunces for headings only, Inter for everything else and all
    numbers), light and dark. Tokens and usage are in `lib/core/CLAUDE.md`. Don't redesign without the user's say-so.
 7. **Errors are values.** Repositories return `Result<T>` with a sealed `Failure`; never throw across a layer
@@ -126,7 +126,7 @@ docs/
 
 Zero brokerage/taxes · market always open · prices restart from seed on launch (live prices not persisted) ·
 feed pauses when app is backgrounded and refreshes on resume · NSE tick size ₹0.05 ·
-starting wallet is one constant `kStartingWalletPaise` (value pending decision: ₹1,00,000 proposed) ·
+starting wallet is one constant `kStartingWallet` = ₹1,00,000 (`Money(10000000)`) ·
 tick-rate presets Normal / Stress / Extreme = 1 / 5 / 10 per stock (10 / 50 / 100 total) ·
 default watchlist seeded only on first DB creation, never recreated after the user deletes it ·
 P&L sort is by absolute ₹ (desc) with symbol tie-break.

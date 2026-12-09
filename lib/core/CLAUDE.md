@@ -7,15 +7,15 @@ Code here is used by every feature. It must not import anything from `lib/featur
 ```
 core/
   money/        Money value object, Bps (basis points), rounding, formatting
-  result/       Result<T>, sealed Failure hierarchy
+  result/       Result<T> (sealed Ok/Err), Failure base class
   database/     AppDatabase (open, onConfigure, onCreate, migrations), table/column constants
   storage/      PreferencesStore wrapper over shared_preferences
-  theme/        AppTheme, AppColors, AppTypography, AppSpacing, AppRadii, AppDurations, TradingTheme
+  theme/        AppTheme, AppPalette (colour tokens), AppTypography, AppSpacing, AppRadii, AppDurations, TradingTheme
   widgets/      design-system widgets only (AppButton, AppEmptyState, AppErrorView, PriceText, ChangeBadge…)
   logging/      AppLogger
   clock/        Clock abstraction (inject; never call DateTime.now() in domain/data)
   constants/    StockCatalog — the single const list of the 10 symbols, company names, seed prices;
-                kStartingWalletPaise; TickRatePreset (normal 1 / stress 5 / extreme 10 per stock)
+                kStartingWallet, kTickSize, kMaxOrderQuantity; TickRatePreset (normal 1 / stress 5 / extreme 10 per stock)
   strings/      AppStrings (all UI copy), Glossary (term → plain-language explanation)
 ```
 
@@ -47,8 +47,10 @@ core/
 ## Result and failures (`core/result`)
 
 - `sealed class Result<T>` with `Ok<T>` and `Err<T>(Failure)`.
-- `sealed class Failure` with feature-agnostic subtypes (`StorageFailure`, `NotFoundFailure`,
-  `ValidationFailure`). Feature-specific failures (e.g. `InsufficientFunds`) extend it in their feature's domain.
+- `abstract base class Failure` (not `sealed`: Dart forbids extending a sealed class from another library)
+  with feature-agnostic subtypes `StorageFailure` and `NotFoundFailure`. Each feature declares its own
+  `sealed` family on top of it in its domain (e.g. `sealed class OrderFailure extends Failure` with
+  `InsufficientFunds`, `InvalidQuantity`), and the UI switches exhaustively over that family.
 - Failures carry data, not UI strings. Presentation turns them into copy.
 
 ## Database (`core/database`)
