@@ -23,10 +23,12 @@ abstract final class AppTheme {
   }) {
     final scheme = ColorScheme(
       brightness: brightness,
-      // The primary action is an ink pill whose text is the background colour,
-      // so it inverts naturally between light and dark.
-      primary: p.ink,
-      onPrimary: p.background,
+      // Primary actions and selected states are Ledger green, so whatever is
+      // tappable reads as tappable (decided 2026-12-09 from the mockups).
+      primary: p.accent,
+      onPrimary: p.onAccent,
+      primaryContainer: p.accentTint,
+      onPrimaryContainer: p.accent,
       secondary: p.accent,
       onSecondary: p.background,
       error: p.loss,
@@ -72,8 +74,8 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: p.ink,
-          foregroundColor: p.background,
+          backgroundColor: p.accent,
+          foregroundColor: p.onAccent,
           minimumSize: const Size.fromHeight(52),
           shape: const RoundedRectangleBorder(borderRadius: AppRadii.pill),
           textStyle: textTheme.labelLarge,
@@ -89,6 +91,35 @@ abstract final class AppTheme {
           side: BorderSide(color: p.border),
           shape: const RoundedRectangleBorder(borderRadius: AppRadii.pill),
           textStyle: textTheme.labelLarge,
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: p.surface,
+        selectedColor: p.accent,
+        disabledColor: p.segmentFill,
+        side: BorderSide(color: p.border),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.pill),
+        labelStyle: textTheme.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? p.onAccent : p.ink,
+          ),
+        ),
+        showCheckmark: false,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? p.accent : p.surface,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? p.onAccent : p.ink,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: p.border)),
+          textStyle: WidgetStatePropertyAll(textTheme.labelLarge),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -125,26 +156,34 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: p.background,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: p.segmentFill,
+        indicatorColor: p.accentTint,
         elevation: 0,
-        labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
-        // Material's default selected icon colour (onSecondaryContainer) is
-        // not part of the Ledger scheme and vanishes on the indicator pill.
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? textTheme.labelMedium?.copyWith(color: p.accent)
+              : textTheme.labelMedium?.copyWith(color: p.muted),
+        ),
+        // Set explicitly: Material's default selected icon colour is not part
+        // of the Ledger scheme.
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? p.ink : p.muted,
+            color: states.contains(WidgetState.selected) ? p.accent : p.muted,
           ),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: p.background,
-        indicatorColor: p.segmentFill,
+        indicatorColor: p.accentTint,
         elevation: 0,
         labelType: NavigationRailLabelType.all,
-        selectedIconTheme: IconThemeData(color: p.ink),
+        selectedIconTheme: IconThemeData(color: p.accent),
         unselectedIconTheme: IconThemeData(color: p.muted),
-        selectedLabelTextStyle: textTheme.labelMedium,
-        unselectedLabelTextStyle: textTheme.labelMedium,
+        selectedLabelTextStyle: textTheme.labelMedium?.copyWith(
+          color: p.accent,
+        ),
+        unselectedLabelTextStyle: textTheme.labelMedium?.copyWith(
+          color: p.muted,
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.ink,

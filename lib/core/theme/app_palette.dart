@@ -15,6 +15,11 @@ final class AppPalette {
     required this.rowDivider,
     required this.segmentFill,
     required this.accent,
+    required this.onAccent,
+    required this.accentTint,
+    required this.heroFill,
+    required this.onHeroFill,
+    required this.heroPillFill,
     required this.gain,
     required this.loss,
     required this.onLossFill,
@@ -36,6 +41,11 @@ final class AppPalette {
     rowDivider: Color(0xFFEFEBE2),
     segmentFill: Color(0xFFE7E1D4),
     accent: Color(0xFF0F5C4C),
+    onAccent: Color(0xFFFFFFFF),
+    accentTint: Color(0xFFE3EFEA),
+    heroFill: Color(0xFF0F5C4C),
+    onHeroFill: Color(0xFFFFFFFF),
+    heroPillFill: Color(0x26FFFFFF),
     gain: Color(0xFF127A4B),
     loss: Color(0xFFB3261E),
     onLossFill: Color(0xFFFFFFFF),
@@ -57,6 +67,11 @@ final class AppPalette {
     rowDivider: Color(0xFF2A2722),
     segmentFill: Color(0xFF26231F),
     accent: Color(0xFF6CC4AA),
+    onAccent: Color(0xFF07211B),
+    accentTint: Color(0xFF1D332C),
+    heroFill: Color(0xFF134A3E),
+    onHeroFill: Color(0xFFF1ECE2),
+    heroPillFill: Color(0x1FFFFFFF),
     gain: Color(0xFF4CC38A),
     loss: Color(0xFFF2766B),
     onLossFill: Color(0xFF1A0A08),
@@ -80,6 +95,22 @@ final class AppPalette {
   final Color rowDivider;
   final Color segmentFill;
   final Color accent;
+
+  /// Text and icons on a filled accent surface (primary buttons).
+  final Color onAccent;
+
+  /// Light accent wash for selected chips, the active tab and soft callouts.
+  final Color accentTint;
+
+  /// Fill of the Home account hero card; deeper than accent in dark mode so
+  /// light text stays readable.
+  final Color heroFill;
+
+  /// Text on [heroFill].
+  final Color onHeroFill;
+
+  /// Translucent pill on [heroFill] (the overall P&L chip).
+  final Color heroPillFill;
   final Color gain;
   final Color loss;
 

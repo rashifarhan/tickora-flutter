@@ -21,13 +21,13 @@ void main() {
       Color? iconColor(Set<WidgetState> states) =>
           theme.navigationBarTheme.iconTheme?.resolve(states)?.color;
 
-      test('selected icon is ink and stands out on the indicator', () {
+      test('selected icon is accent and stands out on the indicator', () {
         final selected = iconColor({WidgetState.selected});
-        expect(selected, palette.ink);
+        expect(selected, palette.accent);
         expect(
           contrastRatio(
-            palette.ink,
-            theme.navigationBarTheme.indicatorColor ?? palette.segmentFill,
+            palette.accent,
+            theme.navigationBarTheme.indicatorColor ?? palette.accentTint,
           ),
           greaterThanOrEqualTo(3),
         );
@@ -35,6 +35,32 @@ void main() {
 
       test('unselected icons use the muted colour', () {
         expect(iconColor({}), palette.muted);
+      });
+    });
+
+    group('$name filled surfaces', () {
+      test('primary button text meets 4.5:1 on the accent fill', () {
+        expect(
+          contrastRatio(palette.onAccent, palette.accent),
+          greaterThanOrEqualTo(4.5),
+        );
+        final style = theme.filledButtonTheme.style;
+        expect(style?.backgroundColor?.resolve({}), palette.accent);
+        expect(style?.foregroundColor?.resolve({}), palette.onAccent);
+      });
+
+      test('hero text meets 4.5:1 on the hero fill', () {
+        expect(
+          contrastRatio(palette.onHeroFill, palette.heroFill),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+
+      test('accent text meets 4.5:1 on the accent tint', () {
+        expect(
+          contrastRatio(palette.accent, palette.accentTint),
+          greaterThanOrEqualTo(4.5),
+        );
       });
     });
 

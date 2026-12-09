@@ -19,6 +19,11 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
     required this.rowDivider,
     required this.segmentFill,
     required this.accent,
+    required this.onAccent,
+    required this.accentTint,
+    required this.heroFill,
+    required this.onHeroFill,
+    required this.heroPillFill,
   });
 
   factory TradingTheme.fromPalette(
@@ -35,6 +40,11 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
     rowDivider: palette.rowDivider,
     segmentFill: palette.segmentFill,
     accent: palette.accent,
+    onAccent: palette.onAccent,
+    accentTint: palette.accentTint,
+    heroFill: palette.heroFill,
+    onHeroFill: palette.onHeroFill,
+    heroPillFill: palette.heroPillFill,
   );
 
   final Color gain;
@@ -47,6 +57,11 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
   final Color rowDivider;
   final Color segmentFill;
   final Color accent;
+  final Color onAccent;
+  final Color accentTint;
+  final Color heroFill;
+  final Color onHeroFill;
+  final Color heroPillFill;
 
   @override
   TradingTheme copyWith({
@@ -60,6 +75,11 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
     Color? rowDivider,
     Color? segmentFill,
     Color? accent,
+    Color? onAccent,
+    Color? accentTint,
+    Color? heroFill,
+    Color? onHeroFill,
+    Color? heroPillFill,
   }) => TradingTheme(
     gain: gain ?? this.gain,
     loss: loss ?? this.loss,
@@ -71,6 +91,11 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
     rowDivider: rowDivider ?? this.rowDivider,
     segmentFill: segmentFill ?? this.segmentFill,
     accent: accent ?? this.accent,
+    onAccent: onAccent ?? this.onAccent,
+    accentTint: accentTint ?? this.accentTint,
+    heroFill: heroFill ?? this.heroFill,
+    onHeroFill: onHeroFill ?? this.onHeroFill,
+    heroPillFill: heroPillFill ?? this.heroPillFill,
   );
 
   @override
@@ -88,6 +113,12 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
       rowDivider: Color.lerp(rowDivider, other.rowDivider, t) ?? rowDivider,
       segmentFill: Color.lerp(segmentFill, other.segmentFill, t) ?? segmentFill,
       accent: Color.lerp(accent, other.accent, t) ?? accent,
+      onAccent: Color.lerp(onAccent, other.onAccent, t) ?? onAccent,
+      accentTint: Color.lerp(accentTint, other.accentTint, t) ?? accentTint,
+      heroFill: Color.lerp(heroFill, other.heroFill, t) ?? heroFill,
+      onHeroFill: Color.lerp(onHeroFill, other.onHeroFill, t) ?? onHeroFill,
+      heroPillFill:
+          Color.lerp(heroPillFill, other.heroPillFill, t) ?? heroPillFill,
     );
   }
 }
