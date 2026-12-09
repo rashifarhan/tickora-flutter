@@ -9,13 +9,13 @@ import 'package:tickora/features/home/presentation/bloc/home_guidance_state.dart
 import 'package:tickora/features/home/presentation/bloc/watchlist_preview_cubit.dart';
 import 'package:tickora/features/home/presentation/widgets/account_summary_section.dart';
 import 'package:tickora/features/home/presentation/widgets/market_breadth_section.dart';
-import 'package:tickora/features/home/presentation/widgets/recent_orders_section.dart';
+import 'package:tickora/features/home/presentation/widgets/recent_activity_section.dart';
 import 'package:tickora/features/home/presentation/widgets/refresh_when_shown.dart';
 import 'package:tickora/features/home/presentation/widgets/watchlist_preview_section.dart';
 import 'package:tickora/features/home/presentation/widgets/welcome_card.dart';
 
 /// The Home tab: account summary, market breadth, the active watchlist,
-/// recent orders and beginner guidance, each section with its own loading,
+/// recent activity and beginner guidance, each section with its own loading,
 /// empty and error states.
 ///
 /// A first-time user sees the welcome card first; a returning user sees the
@@ -66,7 +66,7 @@ class _HomeSections extends StatelessWidget {
             const WatchlistPreviewSection(
               key: ValueKey(WatchlistPreviewSection),
             ),
-            const RecentOrdersSection(key: ValueKey(RecentOrdersSection)),
+            const RecentActivitySection(key: ValueKey(RecentActivitySection)),
           ];
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(

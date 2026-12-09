@@ -9,17 +9,18 @@ import 'package:tickora/core/theme/trading_theme.dart';
 import 'package:tickora/features/home/presentation/bloc/recent_orders_cubit.dart';
 import 'package:tickora/features/home/presentation/bloc/recent_orders_state.dart';
 import 'package:tickora/features/home/presentation/widgets/home_section.dart';
-import 'package:tickora/features/home/presentation/widgets/recent_order_row.dart';
+import 'package:tickora/features/home/presentation/widgets/recent_activity_row.dart';
 import 'package:tickora/features/home/presentation/widgets/section_loading.dart';
 import 'package:tickora/features/home/presentation/widgets/section_message.dart';
 
-/// The newest executed orders, with a way to the full order history.
-class RecentOrdersSection extends StatelessWidget {
-  const RecentOrdersSection({super.key});
+/// Recent activity: the newest executed orders, with a way to the full
+/// order history.
+class RecentActivitySection extends StatelessWidget {
+  const RecentActivitySection({super.key});
 
   @override
   Widget build(BuildContext context) => HomeSection(
-    title: HomeStrings.recentOrdersTitle,
+    title: HomeStrings.recentActivityTitle,
     actionLabel: HomeStrings.seeAll,
     actionSemanticLabel: HomeStrings.seeAllOrders,
     onAction: () => context.go(AppRoutes.portfolioOrders),
@@ -51,7 +52,7 @@ class RecentOrdersSection extends StatelessWidget {
                   indent: AppSpacing.md,
                   endIndent: AppSpacing.md,
                 ),
-              RecentOrderRow(key: ValueKey(order.id), order: order),
+              RecentActivityRow(key: ValueKey(order.id), order: order),
             ],
           ],
         ),

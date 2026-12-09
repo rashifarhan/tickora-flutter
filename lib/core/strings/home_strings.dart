@@ -12,10 +12,12 @@ abstract final class HomeStrings {
   static const String welcomeDismissHint = 'Hide this welcome message';
 
   // Account summary
-  static const String accountTitle = 'Your account';
   static const String accountValue = 'Total account value';
-  static const String accountValueNote =
-      'Virtual funds plus the current value of your shares.';
+  static const String overall = 'Overall';
+  static String overallAmount(String arrow, String amount) => '$arrow $amount';
+  static String overallPercent(String percent) => '($percent)';
+  static String sinceStart(String startingFunds) =>
+      'Since you started with $startingFunds';
   static const String virtualFunds = 'Virtual funds';
   static const String holdingsValue = 'Holdings value';
   static const String unrealisedPnl = 'Unrealised P&L';
@@ -33,13 +35,12 @@ abstract final class HomeStrings {
       'Prices paused. Showing the last simulated prices.';
 
   // Market breadth
-  static const String marketTitle = 'Market';
   static const String breadthCaption =
       'Simulated stocks up or down since the previous close';
   static const String openMarkets = 'Open markets';
 
   // Watchlist preview
-  static const String watchlistTitle = 'Watchlist';
+  static const String watchlistTitle = 'My watchlist';
   static const String seeAll = 'See all';
   static const String seeWholeWatchlist = 'See the whole watchlist';
   static String showingCount(int shown, int total) =>
@@ -56,14 +57,14 @@ abstract final class HomeStrings {
   static const String watchlistErrorMessage =
       'Your saved lists have not been changed. Try again.';
 
-  // Recent orders
-  static const String recentOrdersTitle = 'Recent orders';
+  // Recent activity
+  static const String recentActivityTitle = 'Recent activity';
   static const String seeAllOrders = 'See all orders';
   static const String noOrders = 'No orders yet. Orders you place appear here.';
-  static const String sideBuy = 'Buy';
-  static const String sideSell = 'Sell';
-  static String orderFill(int quantity, String price) =>
-      quantity == 1 ? '1 share at $price' : '$quantity shares at $price';
+  static String bought(int quantity) =>
+      quantity == 1 ? 'Bought 1 share' : 'Bought $quantity shares';
+  static String sold(int quantity) =>
+      quantity == 1 ? 'Sold 1 share' : 'Sold $quantity shares';
   static const String ordersErrorTitle = 'Orders could not be loaded';
   static const String ordersErrorMessage =
       'Your order history has not been changed. Try again.';

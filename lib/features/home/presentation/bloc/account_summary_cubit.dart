@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tickora/core/constants/trading_constants.dart';
 import 'package:tickora/core/logging/app_logger.dart';
 import 'package:tickora/core/market/market_repository.dart';
 import 'package:tickora/core/market/market_snapshot.dart';
@@ -25,6 +26,7 @@ class AccountSummaryCubit extends Cubit<AccountSummaryState> {
     required this._holdingsRepository,
     required MarketRepository marketRepository,
     required this._valuePortfolio,
+    this._startingFunds = kStartingWallet,
   }) : _snapshot = marketRepository.snapshot,
        super(const AccountSummaryLoading()) {
     _marketSubscription = marketRepository.snapshots.listen(_onSnapshot);
@@ -34,6 +36,9 @@ class AccountSummaryCubit extends Cubit<AccountSummaryState> {
   final WalletRepository _walletRepository;
   final HoldingsRepository _holdingsRepository;
   final ValuePortfolio _valuePortfolio;
+
+  /// What the overall change is measured against.
+  final Money _startingFunds;
   late final StreamSubscription<MarketSnapshot> _marketSubscription;
   StreamSubscription<Result<Money>>? _walletSubscription;
   StreamSubscription<Result<List<Holding>>>? _holdingsSubscription;
@@ -104,6 +109,7 @@ class AccountSummaryCubit extends Cubit<AccountSummaryState> {
         summary: AccountSummary.of(
           virtualFunds: funds,
           valuation: _valuePortfolio(holdings, _snapshot),
+          startingFunds: _startingFunds,
         ),
         pricesPaused: !_snapshot.isLive,
       ),
