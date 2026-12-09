@@ -1,0 +1,47 @@
+/// All user-facing copy. Widgets never contain string literals.
+///
+/// Plain language first, then the trading term. Neutral tone: no advice,
+/// predictions or urgency.
+abstract final class AppStrings {
+  static const String appTitle = 'Tickora';
+
+  // Navigation
+  static const String navWatchlist = 'Watchlist';
+  static const String navMarkets = 'Markets';
+  static const String navHoldings = 'Holdings';
+  static const String navOrders = 'Orders';
+
+  // Screen titles
+  static const String watchlistsTitle = 'Watchlists';
+  static const String marketsTitle = 'Markets';
+  static const String holdingsTitle = 'Holdings';
+  static const String ordersTitle = 'Orders';
+
+  // Seed data
+  static const String defaultWatchlistName = 'My Watchlist';
+
+  // Simulation labels
+  static const String simulatedMarket = 'Simulated market';
+  static const String virtualFunds = 'Virtual funds';
+  static const String simulatedMarketAndFunds =
+      'Simulated market · Virtual funds';
+
+  // Generic states
+  static const String retry = 'Try again';
+  static const String goHome = 'Go to watchlist';
+  static const String somethingWentWrong = 'Something went wrong';
+  static const String pageNotFoundTitle = 'Page not found';
+  static const String pageNotFoundMessage =
+      'This screen does not exist. It may have been opened from an old link.';
+
+  // Startup
+  static const String startupFailedTitle = 'Tickora could not start';
+  static const String startupFailedMessage =
+      'Local storage could not be opened. Your saved data has not been '
+      'changed. Try again, and restart the device if this keeps happening.';
+
+  // Placeholders until each feature lands (tracked in issues #2–#6).
+  static const String comingSoonTitle = 'On its way';
+  static const String comingSoonMessage =
+      'This screen is being built. The rest of the app already works.';
+}
