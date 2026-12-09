@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tickora/app/app.dart';
 import 'package:tickora/app/router/app_router.dart';
+import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 
 void main() {
@@ -64,5 +65,35 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(AppStrings.watchlistsTitle), findsOneWidget);
+  });
+
+  group('full-screen routes', () {
+    Future<void> goTo(WidgetTester tester, String location) async {
+      final router = createAppRouter();
+      await tester.pumpWidget(TickoraApp(router: router));
+      router.go(location);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('trade opens for a catalog symbol', (tester) async {
+      await goTo(tester, AppRoutes.tradeFor('TCS'));
+      expect(find.text('TCS'), findsOneWidget);
+      expect(find.text(AppStrings.virtualFunds), findsOneWidget);
+    });
+
+    testWidgets('trade for an unknown symbol shows not found', (tester) async {
+      await goTo(tester, AppRoutes.tradeFor('NOTASTOCK'));
+      expect(find.text(AppStrings.pageNotFoundTitle), findsOneWidget);
+    });
+
+    testWidgets('order confirmation opens by order id', (tester) async {
+      await goTo(tester, AppRoutes.confirmationFor('order-1'));
+      expect(find.text(AppStrings.orderConfirmationTitle), findsOneWidget);
+    });
+
+    testWidgets('settings opens', (tester) async {
+      await goTo(tester, AppRoutes.settings);
+      expect(find.text(AppStrings.settingsTitle), findsOneWidget);
+    });
   });
 }

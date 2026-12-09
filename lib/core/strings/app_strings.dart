@@ -16,6 +16,8 @@ abstract final class AppStrings {
   static const String marketsTitle = 'Markets';
   static const String holdingsTitle = 'Holdings';
   static const String ordersTitle = 'Orders';
+  static const String orderConfirmationTitle = 'Order placed';
+  static const String settingsTitle = 'Settings';
 
   // Seed data
   static const String defaultWatchlistName = 'My Watchlist';
