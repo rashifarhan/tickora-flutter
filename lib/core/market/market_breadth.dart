@@ -2,10 +2,12 @@ import 'package:equatable/equatable.dart';
 import 'package:tickora/core/market/market_snapshot.dart';
 import 'package:tickora/core/market/price_direction.dart';
 
-/// How many stocks are up, down and flat against the previous close.
+/// How many stocks are up, down and flat against the previous close, derived
+/// from one [MarketSnapshot].
 ///
-/// Equatable, so a header selecting it rebuilds only when a count changes,
-/// not on every tick.
+/// Equatable, so a widget selecting it from `MarketCubit` rebuilds only when
+/// a count changes, not on every tick. Pure Dart, so every screen that shows
+/// breadth shares this one computation.
 final class MarketBreadth extends Equatable {
   const MarketBreadth({
     required this.advancing,
