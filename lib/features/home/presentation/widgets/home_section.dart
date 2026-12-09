@@ -41,11 +41,9 @@ class HomeSection extends StatelessWidget {
           children: [
             _Heading(title: title, subtitle: subtitle),
             if (label != null)
-              Semantics(
-                button: true,
-                label: actionSemanticLabel,
-                excludeSemantics: actionSemanticLabel != null,
-                child: TextButton(onPressed: onAction, child: Text(label)),
+              TextButton(
+                onPressed: onAction,
+                child: Text(label, semanticsLabel: actionSemanticLabel),
               ),
           ],
         ),
