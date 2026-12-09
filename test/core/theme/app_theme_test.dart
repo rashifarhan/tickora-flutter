@@ -17,6 +17,27 @@ void main() {
     ('light', AppPalette.light, AppTheme.light()),
     ('dark', AppPalette.dark, AppTheme.dark()),
   ]) {
+    group('$name navigation bar', () {
+      Color? iconColor(Set<WidgetState> states) =>
+          theme.navigationBarTheme.iconTheme?.resolve(states)?.color;
+
+      test('selected icon is ink and stands out on the indicator', () {
+        final selected = iconColor({WidgetState.selected});
+        expect(selected, palette.ink);
+        expect(
+          contrastRatio(
+            palette.ink,
+            theme.navigationBarTheme.indicatorColor ?? palette.segmentFill,
+          ),
+          greaterThanOrEqualTo(3),
+        );
+      });
+
+      test('unselected icons use the muted colour', () {
+        expect(iconColor({}), palette.muted);
+      });
+    });
+
     group('$name input boundary', () {
       test('meets 3:1 against the input fill (surface)', () {
         expect(

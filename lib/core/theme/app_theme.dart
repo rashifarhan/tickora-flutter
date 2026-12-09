@@ -128,6 +128,13 @@ abstract final class AppTheme {
         indicatorColor: p.segmentFill,
         elevation: 0,
         labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
+        // Material's default selected icon colour (onSecondaryContainer) is
+        // not part of the Ledger scheme and vanishes on the indicator pill.
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected) ? p.ink : p.muted,
+          ),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.ink,
