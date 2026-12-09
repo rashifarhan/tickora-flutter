@@ -1,0 +1,131 @@
+# lib/core — shared foundations
+
+Code here is used by every feature. It must not import anything from `lib/features/`.
+
+## Layout
+
+```
+core/
+  money/        Money value object, Bps (basis points), rounding, formatting
+  result/       Result<T>, sealed Failure hierarchy
+  database/     AppDatabase (open, onConfigure, onCreate, migrations), table/column constants
+  storage/      PreferencesStore wrapper over shared_preferences
+  theme/        AppTheme, AppColors, AppTypography, AppSpacing, AppRadii, AppDurations, TradingTheme
+  widgets/      design-system widgets only (AppButton, AppEmptyState, AppErrorView, PriceText, ChangeBadge…)
+  logging/      AppLogger
+  clock/        Clock abstraction (inject; never call DateTime.now() in domain/data)
+  constants/    StockCatalog — the single const list of the 10 symbols, company names, seed prices;
+                kStartingWalletPaise; TickRatePreset (normal 1 / stress 5 / extreme 10 per stock)
+  strings/      AppStrings (all UI copy), Glossary (term → plain-language explanation)
+```
+
+## Strings and glossary (`core/strings`)
+
+- Every user-facing string comes from here. Widgets never contain string literals (keys/semantics included).
+- Error copy is **actionable** and built from real values, never hardcoded amounts:
+  "You need ₹{need} but have ₹{have} in virtual funds. Reduce quantity to continue." /
+  "You own {held} shares. Enter a whole number from 1 to {held} to sell." /
+  "Price changed while you were entering your order. Review the updated estimate."
+- `Glossary` covers at least: LTP, change / change %, market order, average cost, invested, current value,
+  unrealised P&L, available funds. One sentence each, plain language.
+- Tone: neutral and factual. No advice, predictions, praise for trading or urgency.
+
+## Money (`core/money`)
+
+- `Money` wraps an `int paise`. Arithmetic: `+`, `-`, `* int qty`, comparison. No `Money * double`.
+- Division and ratios go through **one** helper: `divideRounded(numerator, denominator)` using
+  round-half-up away from zero. Guard `denominator == 0` and return zero or a `Failure`, never throw.
+- Percentages are `Bps` (int basis points): `changeBps = divideRounded(change * 10000, base)`.
+  Display `Bps(125)` as `+1.25%`.
+- Average cost is **derived** (`costBasisPaise / quantity`, rounded) for display only; never stored.
+- Formatting builds strings from integers: `paise ~/ 100`, `(paise % 100).abs()`, Indian grouping
+  (`1,00,000.00`) via `NumberFormat('#,##,##0', 'en_IN')` on the integer rupee part. Sign handled explicitly
+  (`+₹1,234.50`, `−₹12.05`). Never `toStringAsFixed` on a double.
+- Parsing user input: digits only, `int.tryParse`, reject empty/zero/negative/over-limit. Return `Result`.
+- Every Money/Bps function has unit tests including negatives, zero, rounding boundaries (x.5) and large values.
+
+## Result and failures (`core/result`)
+
+- `sealed class Result<T>` with `Ok<T>` and `Err<T>(Failure)`.
+- `sealed class Failure` with feature-agnostic subtypes (`StorageFailure`, `NotFoundFailure`,
+  `ValidationFailure`). Feature-specific failures (e.g. `InsufficientFunds`) extend it in their feature's domain.
+- Failures carry data, not UI strings. Presentation turns them into copy.
+
+## Database (`core/database`)
+
+- `onConfigure`: `PRAGMA foreign_keys = ON`. Required, because SQLite ignores FKs otherwise.
+- `onCreate`: create tables with constraints, then seed `stock` from `StockCatalog`, the wallet row, and one
+  default watchlist. All in one batch. Seeding happens **only** here, so a default the user deleted is never recreated.
+- Open failure is surfaced (fatal-startup screen with Retry). Never delete or recreate the DB file automatically
+  to "recover": that silently wipes the user's trades.
+- Schema version is a constant; every change adds an `onUpgrade` step (never edit an old migration).
+- Constraints are the last line of defence: `CHECK (balance_paise >= 0)`, `CHECK (quantity > 0)`,
+  `CHECK (side IN ('BUY','SELL'))`, `CHECK (id = 1)` on wallet, `UNIQUE (watchlist_id, symbol)`,
+  `UNIQUE (name COLLATE NOCASE)` on watchlist, `UNIQUE (client_order_id)` on trade_order.
+- Always use parameterized queries (`whereArgs`), never string-interpolated SQL.
+- Desktop: initialise `sqflite_common_ffi` in bootstrap for Windows/Linux. Tests use an in-memory ffi DB.
+- Never write market ticks to the database.
+
+## Design direction (decided): Ledger, font option A
+
+Reference mockups: https://claude.ai/artifact/AinfCuD62X45tPYNUzVwt1 (rows "02 · Ledger" and "Ledger font A").
+These values are the tokens. Change them here and in `core/theme` together, never in a screen.
+
+**Type**
+- Headings: **Fraunces SemiBold (600)**, used only for screen titles, section titles ("What this order does"),
+  the company name on the ticket, and empty-state headlines.
+- Everything else, and **every number** (prices, totals, P&L, quantities, balances), uses **Inter** 400/500/600/700
+  with `FontFeature.tabularFigures()` and lining figures. Never use Fraunces for a number.
+- Bundle the font files in `assets/fonts/` with their OFL licence files (static TTFs are fine; no `google_fonts`).
+
+**Colour tokens**
+
+| Token | Light | Dark |
+|---|---|---|
+| background | `#F6F3EC` | `#171512` |
+| surface / card | `#FFFFFF` | `#211F1B` |
+| onSurface (ink) | `#1B1A17` | `#F1ECE2` |
+| muted text | `#5E5A52` | `#ADA699` |
+| secondary text | `#4A463F` | `#C9C2B4` |
+| border | `#D9D2C3` | `#3A362F` |
+| divider | `#E3DED2` | `#2E2B26` |
+| row divider | `#EFEBE2` | `#2A2722` |
+| segment / badge fill | `#E7E1D4` | `#26231F` |
+| accent | `#0F5C4C` | `#6CC4AA` |
+| gain | `#127A4B` | `#4CC38A` |
+| loss | `#B3261E` | `#F2766B` |
+| flash gain bg | `#E4F2EA` | `#1B2E24` |
+| flash loss bg | `#FBE7E5` | `#36201D` |
+| colour-blind gain / loss | `#0B63CE` / `#C2410C` | `#5AA6FF` / `#FB923C` |
+
+The primary button is filled with ink and uses the background colour for its text, so it inverts in dark mode.
+On the loss/sell fill in dark mode, use dark text (`#1A0A08`), not white.
+
+**Shape and components**
+- Pills (radius 999) for chips, segmented Buy/Sell, primary buttons and badges. Radius 20 for cards and list
+  groups, 12 for inputs. Rows sit inside a rounded card group, not edge to edge.
+- `SimulatedBadge` is a pill in the segment fill with an accent dot. `InfoButton` is a 15px outline ⓘ inside a 44px target.
+- Watchlist editing borrows Signal's pattern: − to remove, ≡ drag handle, Undo bar.
+- Spacing scale: 4, 8, 12, 16, 20, 24, 32.
+
+## Theme (`core/theme`)
+
+- Screens use `Theme.of(context)` and `context.tradingTheme` (ThemeExtension) only. Never `Color(0x…)`,
+  `TextStyle(fontSize: …)` or magic `EdgeInsets` numbers in a feature.
+- All numeric text uses `AppTypography` styles with `FontFeature.tabularFigures()` so digits don't shift on tick.
+- Light and dark themes are both complete from the first commit (tokens + `ThemeExtension`), not retrofitted.
+  Gain/loss are never colour-only (sign/arrow too).
+- `TradingTheme` supports a **colour-blind-safe gain/loss palette** (blue ▲ / orange ▼) as an alternative to
+  green/red; screens read gain/loss colours only from the extension, so the switch is one setting.
+- Flash colours and durations live in `TradingTheme` / `AppDurations`. Respect
+  `MediaQuery.disableAnimationsOf(context)`.
+- Fonts are bundled assets; no runtime font fetching.
+
+## Shared widgets (`core/widgets`)
+
+- Only generic, feature-agnostic widgets. If it knows what a holding or watchlist is, it belongs in a feature.
+- Must work at text scale 2.0 without overflow (ellipsis / `FittedBox` on numbers).
+- Guidance widgets live here and are reused everywhere: `InfoButton` (ⓘ, ≥44px target, semantic label),
+  `TermExplanationSheet` (bottom sheet fed by `Glossary`), `ContextualHint` (dismissible, hidden when guidance
+  is off), `SimulatedBadge` ("Simulated market · Virtual funds").
+- Help is progressive disclosure only: never put explanatory paragraphs inside list rows or tables.
