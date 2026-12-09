@@ -7,7 +7,6 @@ import 'package:tickora/core/strings/glossary_entry.dart';
 import 'package:tickora/core/strings/portfolio_strings.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
-import 'package:tickora/core/widgets/info_button.dart';
 import 'package:tickora/features/portfolio/domain/entities/portfolio_totals.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/holdings_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/holdings_state.dart';
@@ -15,9 +14,15 @@ import 'package:tickora/features/portfolio/presentation/bloc/virtual_funds_cubit
 import 'package:tickora/features/portfolio/presentation/bloc/virtual_funds_state.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/figure_grid.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/pnl_text.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/split_line.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/term_label.dart';
 
-/// Virtual funds and portfolio totals. Each figure selects only what it
-/// shows: the totals change with prices, the funds only after an order.
+/// Current holdings value as the headline, then invested and unrealised P&L
+/// side by side (stacked when narrow), then the virtual funds.
+///
+/// Each figure selects only what it shows: the totals change with prices,
+/// the funds only after an order. The totals come from the same valuation
+/// pass as the rows, so they always equal the sum of the rows.
 class PortfolioSummaryCard extends StatelessWidget {
   const PortfolioSummaryCard({super.key});
 
@@ -26,48 +31,60 @@ class PortfolioSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final valueStyle = Theme.of(context).textTheme.titleSmall;
+    final textTheme = Theme.of(context).textTheme;
+    final valueStyle = textTheme.titleSmall;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: FigureGrid(
-          minColumnEms: _minColumnEms,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _SummaryFigure(
-              label: PortfolioStrings.virtualFunds,
-              entry: Glossary.availableFunds,
-              value: _FundsValue(),
-            ),
-            _SummaryFigure(
-              label: PortfolioStrings.invested,
-              entry: Glossary.invested,
-              value: _TotalsValue(
-                (totals) => Text(
-                  MoneyFormat.rupees(totals.invested),
-                  style: valueStyle,
-                ),
-              ),
-            ),
-            _SummaryFigure(
-              label: PortfolioStrings.currentValue,
+            const TermLabel(
+              label: PortfolioStrings.holdingsValue,
               entry: Glossary.currentValue,
-              value: _TotalsValue(
-                (totals) => Text(
-                  MoneyFormat.rupees(totals.currentValue),
-                  style: valueStyle,
-                ),
-              ),
             ),
-            _SummaryFigure(
-              label: PortfolioStrings.totalPnl,
-              entry: Glossary.unrealisedPnl,
-              value: _TotalsValue(
-                (totals) => PnlText(
-                  pnl: totals.pnl,
-                  pnlBps: totals.pnlBps,
-                  style: valueStyle,
+            _TotalsValue(
+              (totals) => _Headline(MoneyFormat.rupees(totals.currentValue)),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            const Divider(),
+            const SizedBox(height: AppSpacing.xs),
+            FigureGrid(
+              minColumnEms: _minColumnEms,
+              dividers: true,
+              children: [
+                _SummaryFigure(
+                  label: PortfolioStrings.invested,
+                  entry: Glossary.invested,
+                  value: _TotalsValue(
+                    (totals) => Text(
+                      MoneyFormat.rupees(totals.invested),
+                      style: valueStyle,
+                    ),
+                  ),
                 ),
+                _SummaryFigure(
+                  label: PortfolioStrings.unrealisedPnl,
+                  entry: Glossary.unrealisedPnl,
+                  value: _TotalsValue(
+                    (totals) => PnlText(
+                      pnl: totals.pnl,
+                      pnlBps: totals.pnlBps,
+                      style: valueStyle,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Divider(color: context.tradingTheme.rowDivider),
+            const SizedBox(height: AppSpacing.xxs),
+            const SplitLine(
+              start: TermLabel(
+                label: PortfolioStrings.virtualFunds,
+                entry: Glossary.availableFunds,
               ),
+              end: _FundsValue(),
             ),
           ],
         ),
@@ -92,21 +109,29 @@ class _SummaryFigure extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelMedium
-                  ?.copyWith(color: context.tradingTheme.muted),
-            ),
-          ),
-          InfoButton(entry: entry),
-        ],
-      ),
+      TermLabel(label: label, entry: entry),
       value,
     ],
+  );
+}
+
+/// The big current-value figure. A single number, so at very large text on
+/// a narrow phone it scales down rather than breaking across lines.
+class _Headline extends StatelessWidget {
+  const _Headline(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.displaySmall,
+      maxLines: 1,
+      softWrap: false,
+    ),
   );
 }
 

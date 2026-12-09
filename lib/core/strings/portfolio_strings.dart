@@ -7,23 +7,26 @@ abstract final class PortfolioStrings {
   static const String ordersSegment = 'Orders';
 
   // Summary
+  static const String holdingsValue = 'Current holdings value';
   static const String virtualFunds = 'Virtual funds';
   static const String invested = 'Invested';
-  static const String currentValue = 'Current value';
-  static const String totalPnl = 'Profit or loss (P&L)';
+  static const String unrealisedPnl = 'Unrealised P&L';
   static const String valueUnavailable = 'Unavailable';
 
   // Holdings list
   static const String sortBy = 'Sort by';
-  static const String sortPnl = 'P&L';
+  static const String sortPnl = 'P&L ↓';
   static const String sortSymbol = 'Symbol';
-  static const String sortCurrentValue = 'Current value';
+  static const String sortCurrentValue = 'Value';
   static const String averageCostTerm = 'Average cost';
-  static const String unrealisedPnlTerm = 'Unrealised P&L';
-  static const String shares = 'Shares';
-  static const String averageCost = 'Avg cost';
-  static const String ltp = 'Price (LTP)';
-  static const String value = 'Value';
+  static const String quantityShort = 'Qty';
+  static const String averageCost = 'Avg. cost';
+  static const String ltp = 'LTP';
+  static const String currentValue = 'Current value';
+
+  static const String unrealisedPnlTipTitle = 'What is unrealised P&L?';
+  static const String simulatedAccountNote =
+      'Simulated account. No real money is involved.';
 
   static const String holdingsEmptyTitle = 'No holdings yet';
   static const String holdingsEmptyMessage =
@@ -40,8 +43,21 @@ abstract final class PortfolioStrings {
   static const String filterSell = 'Sell';
   static const String sideBuy = 'Buy';
   static const String sideSell = 'Sell';
+  static const String statusExecuted = 'Executed';
   static const String price = 'Price';
+  static const String total = 'Total';
   static const String realisedPnl = 'Realised P&L';
+
+  /// A label set before its value on the same line, e.g. `Qty: `.
+  static String inlineLabel(String label) => '$label: ';
+
+  static const String ordersIntro =
+      'Your simulated orders and execution history.';
+  static const String today = 'Today';
+  static const String yesterday = 'Yesterday';
+  static const String ordersFooterNote =
+      'Orders execute instantly at the live simulated price. Tap an order to '
+      'see its details.';
 
   static const String ordersEmptyTitle = 'No orders yet';
   static const String ordersEmptyMessage =
@@ -63,8 +79,6 @@ abstract final class PortfolioStrings {
   static const String simulatedOrderNote =
       'Simulated order, executed at the live simulated price when you '
       'submitted it.';
-  static const String stock = 'Stock';
-  static const String side = 'Side';
   static const String quantity = 'Quantity';
   static const String executionPrice = 'Price per share (execution)';
   static const String orderValue = 'Order value';

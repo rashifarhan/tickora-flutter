@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tickora/app/di/injection.dart';
+import 'package:tickora/core/clock/clock.dart';
 import 'package:tickora/core/market/market_repository.dart';
 import 'package:tickora/features/orders/domain/repositories/order_history_repository.dart';
 import 'package:tickora/features/portfolio/domain/repositories/holdings_repository.dart';
@@ -27,7 +28,12 @@ Widget portfolioPage({required bool showOrders}) => MultiBlocProvider(
         valuePortfolio: resolve<ValuePortfolio>(),
       ),
     ),
-    BlocProvider(create: (_) => OrdersCubit(resolve<OrderHistoryRepository>())),
+    BlocProvider(
+      create: (_) => OrdersCubit(
+        resolve<OrderHistoryRepository>(),
+        clock: resolve<Clock>(),
+      ),
+    ),
     BlocProvider(create: (_) => VirtualFundsCubit(resolve<WalletRepository>())),
   ],
   child: PortfolioScreen(showOrders: showOrders),

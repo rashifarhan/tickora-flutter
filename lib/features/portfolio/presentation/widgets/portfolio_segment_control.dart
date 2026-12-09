@@ -5,8 +5,9 @@ import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/portfolio_segment.dart';
 
-/// Holdings / Orders pill switch. Each half takes equal width and its label
-/// wraps rather than shrinks at large text sizes.
+/// Holdings / Orders pill switch. The halves take equal width; when the
+/// longer label no longer fits in half the width (very large text on a
+/// narrow phone), the segments stack instead of breaking a word.
 class PortfolioSegmentControl extends StatelessWidget {
   const PortfolioSegmentControl({
     required this.selected,
@@ -17,31 +18,69 @@ class PortfolioSegmentControl extends StatelessWidget {
   final PortfolioSegment selected;
   final ValueChanged<PortfolioSegment> onChanged;
 
+  static String _labelOf(PortfolioSegment segment) => switch (segment) {
+    PortfolioSegment.holdings => PortfolioStrings.holdingsSegment,
+    PortfolioSegment.orders => PortfolioStrings.ordersSegment,
+  };
+
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: context.tradingTheme.segmentFill,
-      borderRadius: AppRadii.pill,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.xxs),
-      child: Row(
-        children: [
-          for (final segment in PortfolioSegment.values)
-            Expanded(
-              child: _SegmentButton(
-                label: switch (segment) {
-                  PortfolioSegment.holdings => PortfolioStrings.holdingsSegment,
-                  PortfolioSegment.orders => PortfolioStrings.ordersSegment,
-                },
-                selected: segment == selected,
-                onTap: () => onChanged(segment),
-              ),
-            ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final sideBySide = _labelsFitSideBySide(
+        context,
+        constraints.maxWidth - AppSpacing.xxs * 2,
+      );
+      final buttons = [
+        for (final segment in PortfolioSegment.values)
+          _SegmentButton(
+            label: _labelOf(segment),
+            selected: segment == selected,
+            onTap: () => onChanged(segment),
+          ),
+      ];
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.tradingTheme.segmentFill,
+          // A pill side by side; a card once stacked, so the corners still
+          // follow the content.
+          borderRadius: sideBySide ? AppRadii.pill : AppRadii.card,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xxs),
+          child: sideBySide
+              ? Row(
+                  children: [
+                    for (final button in buttons) Expanded(child: button),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: buttons,
+                ),
+        ),
+      );
+    },
   );
+
+  bool _labelsFitSideBySide(BuildContext context, double width) {
+    final style = Theme.of(context).textTheme.labelLarge;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final halfWidth = width / PortfolioSegment.values.length;
+    for (final segment in PortfolioSegment.values) {
+      final painter = TextPainter(
+        text: TextSpan(text: _labelOf(segment), style: style),
+        textDirection: Directionality.of(context),
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout();
+      final labelWidth = painter.width;
+      painter.dispose();
+      if (labelWidth + _SegmentButton.horizontalPadding * 2 > halfWidth) {
+        return false;
+      }
+    }
+    return true;
+  }
 }
 
 class _SegmentButton extends StatelessWidget {
@@ -54,6 +93,8 @@ class _SegmentButton extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  static const double horizontalPadding = AppSpacing.sm;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +119,7 @@ class _SegmentButton extends StatelessWidget {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm,
+                  horizontal: horizontalPadding,
                   vertical: AppSpacing.xs,
                 ),
                 child: Text(

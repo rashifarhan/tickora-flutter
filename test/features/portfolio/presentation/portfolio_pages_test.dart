@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:tickora/app/di/modules/portfolio_module.dart';
 import 'package:tickora/app/router/pages/portfolio_pages.dart';
+import 'package:tickora/core/clock/clock.dart';
 import 'package:tickora/core/market/market_repository.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/money/money_format.dart';
@@ -13,6 +14,7 @@ import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/portfolio/domain/repositories/holdings_repository.dart';
 import 'package:tickora/features/trading/domain/repositories/wallet_repository.dart';
 
+import '../../../helpers/fake_clock.dart';
 import '../../../helpers/fake_market_repository.dart';
 import '../fakes/fake_holdings_repository.dart';
 import '../fakes/fake_order_history_repository.dart';
@@ -37,6 +39,7 @@ void main() {
     history = FakeOrderHistoryRepository([buildOrder(id: 'o1')]);
     wallet = FakeWalletRepository();
     locator
+      ..registerSingleton<Clock>(FakeClock())
       ..registerSingleton<MarketRepository>(market)
       ..registerSingleton<HoldingsRepository>(holdings)
       ..registerSingleton<OrderHistoryRepository>(history)

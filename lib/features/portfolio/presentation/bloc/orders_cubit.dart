@@ -1,22 +1,33 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tickora/core/clock/clock.dart';
 import 'package:tickora/core/logging/app_logger.dart';
 import 'package:tickora/core/result/failure.dart';
 import 'package:tickora/core/result/result.dart';
 import 'package:tickora/features/orders/domain/repositories/order_history_repository.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_filter.dart';
+import 'package:tickora/features/portfolio/domain/usecases/group_orders_by_day.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/orders_state.dart';
 import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
-/// Follows the order history (newest first, as the ledger publishes it) and
-/// applies the side filter.
+/// Follows the order history (newest first, as the ledger publishes it),
+/// applies the side filter and splits the result by day.
+///
+/// "Today" and "Yesterday" are decided from [Clock] when the history or the
+/// filter changes; nothing ticks here.
 class OrdersCubit extends Cubit<OrdersState> {
-  OrdersCubit(this._repository) : super(const OrdersLoading()) {
+  OrdersCubit(
+    this._repository, {
+    required this._clock,
+    this._groupByDay = const GroupOrdersByDay(),
+  }) : super(const OrdersLoading()) {
     _watchOrders();
   }
 
   final OrderHistoryRepository _repository;
+  final Clock _clock;
+  final GroupOrdersByDay _groupByDay;
   StreamSubscription<Result<List<TradeOrder>>>? _subscription;
 
   OrderFilter _filter = OrderFilter.all;
@@ -73,10 +84,12 @@ class OrdersCubit extends Cubit<OrdersState> {
       emit(const OrdersEmpty());
       return;
     }
+    final matching = orders.where(_filter.matches).toList();
     emit(
       OrdersLoaded(
         filter: _filter,
-        orders: orders.where(_filter.matches).toList(),
+        orders: matching,
+        days: _groupByDay(matching, now: _clock.now()),
       ),
     );
   }
