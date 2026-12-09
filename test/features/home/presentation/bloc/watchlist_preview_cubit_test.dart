@@ -131,7 +131,7 @@ void main() {
     expect(cubit.state, isA<WatchlistPreviewFailed>());
 
     repository.readFailure = null;
-    await cubit.retry();
+    cubit.retry();
     expect(cubit.state, const WatchlistPreviewLoading());
     await _settle();
 

@@ -61,7 +61,7 @@ void main() {
     expect(cubit.state, isA<RecentOrdersFailed>());
 
     history.commit([buildOrder(id: 'o1')]);
-    await cubit.retry();
+    cubit.retry();
     expect(cubit.state, const RecentOrdersLoading());
     await _settle();
 

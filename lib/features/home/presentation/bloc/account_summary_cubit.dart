@@ -46,9 +46,11 @@ class AccountSummaryCubit extends Cubit<AccountSummaryState> {
 
   /// Subscribes to the wallet and holdings again after a failure. The feed
   /// subscription is unaffected.
-  Future<void> retry() async {
-    await _cancelLedger();
+  void retry() {
     if (isClosed) return;
+    // Cancelling stops events at once; its cleanup need not hold up the
+    // new subscriptions.
+    unawaited(_cancelLedger());
     emit(const AccountSummaryLoading());
     _watchLedger();
   }

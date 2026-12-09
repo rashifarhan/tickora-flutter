@@ -46,9 +46,11 @@ class WatchlistPreviewCubit extends Cubit<WatchlistPreviewState> {
   }
 
   /// Subscribes to the watchlists again after a failure.
-  Future<void> retry() async {
-    await _subscription?.cancel();
+  void retry() {
     if (isClosed) return;
+    // Cancelling stops events at once; its cleanup need not hold up the
+    // new subscription.
+    unawaited(_subscription?.cancel());
     emit(const WatchlistPreviewLoading());
     _start();
   }

@@ -118,7 +118,7 @@ void main() {
     expect(cubit.state, isA<AccountSummaryFailed>());
 
     wallet.commit(const Money(5000000));
-    await cubit.retry();
+    cubit.retry();
     expect(cubit.state, const AccountSummaryLoading());
     await _settle();
 
@@ -132,7 +132,7 @@ void main() {
     expect(cubit.state, isA<AccountSummaryFailed>());
 
     holdings.commit(const []);
-    await cubit.retry();
+    cubit.retry();
     await _settle();
 
     expect(summaryOf(cubit).hasHoldings, isFalse);

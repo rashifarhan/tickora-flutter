@@ -22,9 +22,11 @@ class RecentOrdersCubit extends Cubit<RecentOrdersState> {
   StreamSubscription<Result<List<TradeOrder>>>? _subscription;
 
   /// Subscribes to the order history again after a failure.
-  Future<void> retry() async {
-    await _subscription?.cancel();
+  void retry() {
     if (isClosed) return;
+    // Cancelling stops events at once; its cleanup need not hold up the
+    // new subscription.
+    unawaited(_subscription?.cancel());
     emit(const RecentOrdersLoading());
     _watchOrders();
   }

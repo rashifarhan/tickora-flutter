@@ -89,7 +89,7 @@ void main() {
     holdings.commit(const []);
     final listensBefore = holdings.listenCount;
 
-    await summary.retry();
+    summary.retry();
     await _settle();
 
     expect(summary.state, isA<AccountSummaryReady>());
