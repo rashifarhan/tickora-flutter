@@ -28,6 +28,7 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
     on<WatchlistStarted>(_onStarted, transformer: restartable());
     on<_WatchlistsUpdated>(_onUpdated);
     on<WatchlistSelected>(_onSelected);
+    on<WatchlistEditModeToggled>(_onEditModeToggled);
     on<WatchlistCommand>(_onCommand, transformer: sequential());
   }
 
@@ -89,6 +90,16 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
     if (!current.lists.any((l) => l.id == event.watchlistId)) return;
     emit(current.withLists(current.lists, activeId: event.watchlistId));
     await _saveActive(event.watchlistId);
+  }
+
+  void _onEditModeToggled(
+    WatchlistEditModeToggled event,
+    Emitter<WatchlistState> emit,
+  ) {
+    // With no list there is nothing to edit.
+    if (state case final WatchlistReady ready when ready.active != null) {
+      emit(ready.withEditing(isEditing: !ready.isEditing));
+    }
   }
 
   Future<void> _onCommand(

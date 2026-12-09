@@ -46,11 +46,13 @@ void main() {
   WatchlistReady ready(
     List<Watchlist> lists, {
     String? activeId,
+    bool isEditing = false,
     WatchlistNotice? notice,
     int noticeId = 0,
   }) => WatchlistReady(
     lists: lists,
     activeId: activeId,
+    isEditing: isEditing,
     notice: notice,
     noticeId: noticeId,
   );
@@ -406,4 +408,113 @@ void main() {
       ),
     ],
   );
+
+  group('edit mode', () {
+    /// Starts the bloc and turns editing on, so expectations begin in edit
+    /// mode.
+    Future<void> startEditing(WatchlistBloc bloc) async {
+      await start(bloc);
+      bloc.add(const WatchlistEditModeToggled());
+      await pumpEventQueue();
+    }
+
+    blocTest<WatchlistBloc, WatchlistState>(
+      'starts off and toggles on, then off again',
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc
+          ..add(const WatchlistEditModeToggled())
+          ..add(const WatchlistEditModeToggled());
+      },
+      expect: () => [
+        ready([core, banks, tech], activeId: 'core'),
+        ready([core, banks, tech], activeId: 'core', isEditing: true),
+        ready([core, banks, tech], activeId: 'core'),
+      ],
+    );
+
+    blocTest<WatchlistBloc, WatchlistState>(
+      'opening another list ends editing',
+      build: build,
+      act: (bloc) async {
+        await startEditing(bloc);
+        bloc.add(const WatchlistSelected('banks'));
+      },
+      skip: 2,
+      expect: () => [
+        ready([core, banks, tech], activeId: 'banks'),
+      ],
+    );
+
+    blocTest<WatchlistBloc, WatchlistState>(
+      'creating a list opens it with editing ended',
+      build: build,
+      act: (bloc) async {
+        await startEditing(bloc);
+        bloc.add(const WatchlistCreated('Energy'));
+      },
+      skip: 2,
+      expect: () => [
+        ready([
+          core,
+          banks,
+          tech,
+          Watchlist(id: 'new-0', name: 'Energy', symbols: const []),
+        ], activeId: 'new-0'),
+      ],
+    );
+
+    blocTest<WatchlistBloc, WatchlistState>(
+      'deleting the list being edited ends editing',
+      build: build,
+      act: (bloc) async {
+        await startEditing(bloc);
+        bloc.add(const WatchlistDeleted('core'));
+      },
+      skip: 2,
+      expect: () => [
+        ready([banks, tech], activeId: 'banks'),
+      ],
+    );
+
+    blocTest<WatchlistBloc, WatchlistState>(
+      'removing, reordering and renaming keep editing on',
+      build: build,
+      act: (bloc) async {
+        await startEditing(bloc);
+        bloc
+          ..add(const WatchlistStockRemoved('core', 'TCS'))
+          ..add(const WatchlistReordered('core', from: 1, to: 0))
+          ..add(const WatchlistRenamed('core', 'Main'));
+        await pumpEventQueue();
+      },
+      skip: 2,
+      verify: (bloc) {
+        final state = bloc.state as WatchlistReady;
+        expect(state.isEditing, isTrue);
+        expect(state.active?.name, 'Main');
+        expect(state.active?.symbols, ['INFY', 'RELIANCE']);
+      },
+    );
+
+    blocTest<WatchlistBloc, WatchlistState>(
+      'does nothing when there is no list to edit',
+      setUp: () => repository = FakeWatchlistRepository(),
+      build: build,
+      act: (bloc) async {
+        await start(bloc);
+        bloc.add(const WatchlistEditModeToggled());
+      },
+      skip: 1,
+      expect: () => <WatchlistState>[],
+    );
+
+    blocTest<WatchlistBloc, WatchlistState>(
+      'does nothing while the lists are loading',
+      build: build,
+      act: (bloc) => bloc.add(const WatchlistEditModeToggled()),
+      expect: () => <WatchlistState>[],
+    );
+  });
 }
