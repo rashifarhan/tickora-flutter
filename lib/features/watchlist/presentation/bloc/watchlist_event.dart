@@ -67,17 +67,15 @@ final class WatchlistStockRestored extends WatchlistCommand {
   final StockRemoval removal;
 }
 
-/// A drag-and-drop move, with indices as a reorderable list reports them:
-/// [newIndex] counts the dragged row's old slot, so a move down is one past
-/// the final position.
+/// The stock at [from] was moved so it now sits at [to] (final index).
 final class WatchlistReordered extends WatchlistCommand {
   const WatchlistReordered(
     this.watchlistId, {
-    required this.oldIndex,
-    required this.newIndex,
+    required this.from,
+    required this.to,
   });
 
   final String watchlistId;
-  final int oldIndex;
-  final int newIndex;
+  final int from;
+  final int to;
 }

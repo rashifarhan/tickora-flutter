@@ -129,14 +129,11 @@ class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
             index: removal.index,
           ),
         );
-      case WatchlistReordered(:final watchlistId, :final oldIndex):
-        final to = event.newIndex > oldIndex
-            ? event.newIndex - 1
-            : event.newIndex;
+      case WatchlistReordered(:final watchlistId, :final from, :final to):
         await _optimistic(
           watchlistId,
           emit,
-          change: (list) => list.withSymbolMoved(from: oldIndex, to: to),
+          change: (list) => list.withSymbolMoved(from: from, to: to),
           write: (moved) =>
               _repository.reorderSymbols(watchlistId, moved.symbols),
         );

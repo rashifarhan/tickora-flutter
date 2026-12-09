@@ -310,12 +310,11 @@ void main() {
 
   group('reorder', () {
     blocTest<WatchlistBloc, WatchlistState>(
-      'moving a row down uses the list-reported index',
+      'moving a row down stores the new order',
       build: build,
       act: (bloc) async {
         await start(bloc);
-        // Dropping RELIANCE below INFY reports newIndex 3 in a 3-row list.
-        bloc.add(const WatchlistReordered('core', oldIndex: 0, newIndex: 3));
+        bloc.add(const WatchlistReordered('core', from: 0, to: 2));
       },
       skip: 1,
       expect: () => [
@@ -334,7 +333,7 @@ void main() {
       build: build,
       act: (bloc) async {
         await start(bloc);
-        bloc.add(const WatchlistReordered('core', oldIndex: 2, newIndex: 0));
+        bloc.add(const WatchlistReordered('core', from: 2, to: 0));
       },
       skip: 1,
       expect: () => [
@@ -352,7 +351,7 @@ void main() {
       act: (bloc) async {
         await start(bloc);
         repository.failNextWrite = storageFailure;
-        bloc.add(const WatchlistReordered('core', oldIndex: 2, newIndex: 0));
+        bloc.add(const WatchlistReordered('core', from: 2, to: 0));
       },
       skip: 1,
       expect: () => [
