@@ -15,6 +15,11 @@ final class WatchlistSelected extends WatchlistEvent {
   final String watchlistId;
 }
 
+/// Show or hide the active list's editing controls (Edit / Done).
+final class WatchlistEditModeToggled extends WatchlistEvent {
+  const WatchlistEditModeToggled();
+}
+
 /// Committed lists from the repository.
 final class _WatchlistsUpdated extends WatchlistEvent {
   const _WatchlistsUpdated(this.result);

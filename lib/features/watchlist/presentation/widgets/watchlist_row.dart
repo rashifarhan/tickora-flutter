@@ -11,11 +11,14 @@ import 'package:tickora/core/theme/app_radii.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
 import 'package:tickora/features/watchlist/presentation/bloc/watchlist_bloc.dart';
+import 'package:tickora/features/watchlist/presentation/widgets/watchlist_columns.dart';
 
-/// One stock in a list: − to remove, symbol and company, live price and
-/// change, ≡ to drag. Tap opens the order ticket.
+/// One stock in a list: symbol and company, live price, change. Tap opens
+/// the order ticket. While editing, a − removes the stock and a ≡ handle
+/// drags it, and tapping no longer opens the ticket, so a missed drag never
+/// navigates away.
 ///
-/// Built only when the list itself changes. Prices tick inside
+/// Built only when the list or edit mode changes. Prices tick inside
 /// [LivePriceText] / [LiveChangeText], which select this symbol's quote, so
 /// a tick never rebuilds the row or its neighbours.
 class WatchlistRow extends StatelessWidget {
@@ -24,6 +27,7 @@ class WatchlistRow extends StatelessWidget {
     required this.symbol,
     required this.index,
     required this.count,
+    required this.isEditing,
     super.key,
   });
 
@@ -31,6 +35,13 @@ class WatchlistRow extends StatelessWidget {
   final String symbol;
   final int index;
   final int count;
+  final bool isEditing;
+
+  /// Width of the space before and after a row's text: the − and ≡ controls
+  /// while editing, plain padding otherwise. The column header uses it too,
+  /// so its labels sit over the columns.
+  static double edgeWidth({required bool isEditing}) =>
+      isEditing ? AppSpacing.minTouchTarget : AppSpacing.md;
 
   bool get _isFirst => index == 0;
   bool get _isLast => index == count - 1;
@@ -42,13 +53,14 @@ class WatchlistRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const radius = Radius.circular(AppRadii.cardValue);
+    final edge = SizedBox(width: edgeWidth(isEditing: isEditing));
     return Semantics(
       // Dragging is not available to screen readers; these actions are.
       customSemanticsActions: {
-        if (!_isFirst)
+        if (isEditing && !_isFirst)
           const CustomSemanticsAction(label: WatchlistStrings.moveUp): () =>
               _move(context, index - 1),
-        if (!_isLast)
+        if (isEditing && !_isLast)
           const CustomSemanticsAction(label: WatchlistStrings.moveDown): () =>
               _move(context, index + 1),
       },
@@ -62,7 +74,9 @@ class WatchlistRow extends StatelessWidget {
           ),
         ),
         child: InkWell(
-          onTap: () => context.push(AppRoutes.tradeFor(symbol)),
+          onTap: isEditing
+              ? null
+              : () => context.push(AppRoutes.tradeFor(symbol)),
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: _isLast
@@ -75,9 +89,15 @@ class WatchlistRow extends StatelessWidget {
             ),
             child: Row(
               children: [
-                _RemoveButton(watchlistId: watchlistId, symbol: symbol),
+                if (isEditing)
+                  _RemoveButton(watchlistId: watchlistId, symbol: symbol)
+                else
+                  edge,
                 Expanded(child: _RowBody(symbol: symbol)),
-                _DragHandle(index: index, symbol: symbol),
+                if (isEditing)
+                  _DragHandle(index: index, symbol: symbol)
+                else
+                  edge,
               ],
             ),
           ),
@@ -95,18 +115,22 @@ class _RemoveButton extends StatelessWidget {
   final String symbol;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    onPressed: () => context.read<WatchlistBloc>().add(
-      WatchlistStockRemoved(watchlistId, symbol),
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: AppSpacing.minTouchTarget,
+    child: IconButton(
+      onPressed: () => context.read<WatchlistBloc>().add(
+        WatchlistStockRemoved(watchlistId, symbol),
+      ),
+      padding: EdgeInsets.zero,
+      icon: const Icon(Icons.remove_circle),
+      color: context.tradingTheme.loss,
+      tooltip: WatchlistStrings.removeStock(symbol),
     ),
-    icon: const Icon(Icons.remove_circle_outline),
-    color: Theme.of(context).colorScheme.error,
-    tooltip: WatchlistStrings.removeStock(symbol),
   );
 }
 
 /// The ≡ handle. Dragging starts on touch-down here, so the rest of the row
-/// stays free to tap and scroll.
+/// stays free to scroll.
 class _DragHandle extends StatelessWidget {
   const _DragHandle({required this.index, required this.symbol});
 
@@ -117,6 +141,7 @@ class _DragHandle extends StatelessWidget {
   Widget build(BuildContext context) => ReorderableDragStartListener(
     index: index,
     child: Semantics(
+      container: true,
       label: WatchlistStrings.reorderStock(symbol),
       child: SizedBox.square(
         dimension: AppSpacing.minTouchTarget,
@@ -126,52 +151,32 @@ class _DragHandle extends StatelessWidget {
   );
 }
 
-/// Name and quote side by side when there is room, stacked otherwise (narrow
-/// windows, large text), so nothing shrinks or clips.
 class _RowBody extends StatelessWidget {
   const _RowBody({required this.symbol});
 
   final String symbol;
 
-  /// Width (at 1× text) below which the quote moves under the name. Fits a
-  /// long symbol plus a change like `▲ +₹38.39 (+1.00%)`.
-  static const double _sideBySideMinWidth = 220;
-
   @override
   Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
+    final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final sideBySide =
-              constraints.maxWidth >= scaler.scale(_sideBySideMinWidth);
-          if (!sideBySide) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _StockName(symbol: symbol),
-                const SizedBox(height: AppSpacing.xxs),
-                _LiveQuote(symbol: symbol, alignEnd: false),
-              ],
-            );
-          }
-          return Row(
-            children: [
-              Expanded(flex: 2, child: _StockName(symbol: symbol)),
-              const SizedBox(width: AppSpacing.xs),
-              Flexible(
-                flex: 3,
-                child: _LiveQuote(symbol: symbol, alignEnd: true),
-              ),
-            ],
-          );
-        },
+      child: WatchlistColumns(
+        stock: _StockName(symbol: symbol),
+        price: LivePriceText(
+          symbol: symbol,
+          style: WatchlistColumns.priceStyle(textTheme),
+        ),
+        change: LiveChangeText(
+          symbol: symbol,
+          style: WatchlistColumns.changeStyle(textTheme),
+        ),
       ),
     );
   }
 }
 
+/// Symbol first, the company name under it in muted text.
 class _StockName extends StatelessWidget {
   const _StockName({required this.symbol});
 
@@ -181,6 +186,7 @@ class _StockName extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -194,30 +200,9 @@ class _StockName extends StatelessWidget {
           style: textTheme.bodySmall?.copyWith(
             color: context.tradingTheme.muted,
           ),
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-      ],
-    );
-  }
-}
-
-class _LiveQuote extends StatelessWidget {
-  const _LiveQuote({required this.symbol, required this.alignEnd});
-
-  final String symbol;
-  final bool alignEnd;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: alignEnd
-          ? CrossAxisAlignment.end
-          : CrossAxisAlignment.start,
-      children: [
-        LivePriceText(symbol: symbol, style: textTheme.titleSmall),
-        LiveChangeText(symbol: symbol, style: textTheme.bodySmall),
       ],
     );
   }

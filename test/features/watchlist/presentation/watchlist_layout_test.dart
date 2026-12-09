@@ -42,6 +42,17 @@ void main() {
     expectNavigationFor(layout);
   });
 
+  testLayoutMatrix('watchlist in edit mode lays out', (tester, layout) async {
+    await WatchlistTestApp(lists: lists).pump(tester);
+    await tester.tap(find.text(WatchlistStrings.edit));
+    await tester.pumpAndSettle();
+
+    // Short windows may build only the first rows; the matrix checks they
+    // lay out, the edit-mode tests check every control.
+    expect(find.text(WatchlistStrings.done), findsOneWidget);
+    expectNavigationFor(layout);
+  });
+
   testLayoutMatrix('watchlist with no lists lays out', (tester, layout) async {
     await WatchlistTestApp().pump(tester);
 
@@ -56,12 +67,24 @@ void main() {
     expectNavigationFor(layout);
   });
 
+  testLayoutMatrix('an empty list in edit mode lays out', (
+    tester,
+    layout,
+  ) async {
+    await WatchlistTestApp(lists: lists, activeId: 'long').pump(tester);
+    await tester.tap(find.text(WatchlistStrings.edit));
+    await tester.pumpAndSettle();
+
+    expect(find.text(WatchlistStrings.deleteList), findsOneWidget);
+    expect(find.text(WatchlistStrings.emptyListTitle), findsOneWidget);
+  });
+
   testLayoutMatrix('name dialog with an error lays out', (
     tester,
     layout,
   ) async {
     await WatchlistTestApp(lists: lists).pump(tester);
-    await tester.tap(find.byTooltip(WatchlistStrings.listOptions));
+    await tester.tap(find.text(WatchlistStrings.edit));
     await tester.pumpAndSettle();
     await tester.tap(find.text(WatchlistStrings.renameList));
     await tester.pumpAndSettle();
@@ -73,7 +96,21 @@ void main() {
 
   testLayoutMatrix('stock picker lays out', (tester, layout) async {
     await WatchlistTestApp(lists: lists).pump(tester);
-    await tester.tap(find.text(WatchlistStrings.addStocks));
+    // The button follows the rows, so short windows scroll to it.
+    final addStocks = find.text(WatchlistStrings.addStocks);
+    await tester.scrollUntilVisible(
+      addStocks,
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.ensureVisible(addStocks);
+    await tester.pumpAndSettle();
+    await tester.tap(addStocks);
     await tester.pumpAndSettle();
 
     expect(find.text(WatchlistStrings.pickerHint), findsOneWidget);

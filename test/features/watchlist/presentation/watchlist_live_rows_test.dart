@@ -48,6 +48,12 @@ void main() {
       row.symbol,
   ];
 
+  /// The − and ≡ controls appear only in edit mode.
+  Future<void> startEditing(WidgetTester tester) async {
+    await tester.tap(find.text(WatchlistStrings.edit));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('rows show symbol, company and the live price', (tester) async {
     final app = WatchlistTestApp(lists: [core]);
     await app.pump(tester);
@@ -139,6 +145,7 @@ void main() {
   testWidgets('dragging the handle reorders the list', (tester) async {
     final app = WatchlistTestApp(lists: [core]);
     await app.pump(tester);
+    await startEditing(tester);
     final handle = find.descendant(
       of: rowOf('RELIANCE'),
       matching: find.byIcon(Icons.drag_handle),
@@ -164,6 +171,7 @@ void main() {
   ) async {
     final app = WatchlistTestApp(lists: [core]);
     await app.pump(tester);
+    await startEditing(tester);
 
     await tester.tap(find.byTooltip(WatchlistStrings.removeStock('INFY')));
     await tester.pumpAndSettle();
@@ -180,6 +188,15 @@ void main() {
 
     expect(rowOrder(tester), core.symbols);
     expect(shownPrice(tester, 'INFY'), feedPrice(app, 'INFY'));
+
+    // Leaving edit mode keeps every row bound to its own live price.
+    await tester.tap(find.text(WatchlistStrings.done));
+    await tester.pumpAndSettle();
+    app.market.setPrice('INFY', const Money(181000));
+    await deliverTick(tester);
+    for (final symbol in core.symbols) {
+      expect(shownPrice(tester, symbol), feedPrice(app, symbol));
+    }
   });
 
   testWidgets('tapping a row opens the ticket for that stock', (tester) async {
