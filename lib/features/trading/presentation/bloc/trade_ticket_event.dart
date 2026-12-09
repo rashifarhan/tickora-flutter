@@ -32,6 +32,21 @@ final class TicketQuantityChanged extends TradeTicketEvent {
   List<Object?> get props => [input];
 }
 
+/// The user tapped + on the quantity stepper.
+final class TicketQuantityIncreased extends TradeTicketEvent {
+  const TicketQuantityIncreased();
+}
+
+/// The user tapped − on the quantity stepper.
+final class TicketQuantityDecreased extends TradeTicketEvent {
+  const TicketQuantityDecreased();
+}
+
+/// The user tapped Max: the most shares this side allows right now.
+final class TicketMaxQuantityRequested extends TradeTicketEvent {
+  const TicketMaxQuantityRequested();
+}
+
 /// The user tapped the submit button. Dropped while one is in flight.
 final class TicketSubmitted extends TradeTicketEvent {
   const TicketSubmitted();

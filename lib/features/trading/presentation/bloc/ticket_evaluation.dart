@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:equatable/equatable.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/result/result.dart';
@@ -7,6 +5,7 @@ import 'package:tickora/features/trading/domain/entities/ledger_change.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
 import 'package:tickora/features/trading/domain/order_failure.dart';
 import 'package:tickora/features/trading/domain/usecases/order_rules.dart';
+import 'package:tickora/features/trading/domain/usecases/quantity_limits.dart';
 import 'package:tickora/features/trading/presentation/bloc/ticket_validation.dart';
 
 /// The ticket's validation and preview for one input at one price.
@@ -20,6 +19,9 @@ final class TicketEvaluation extends Equatable {
     required this.estimatedTotal,
     required this.change,
     required this.maxBuyable,
+    required this.maxForSide,
+    required this.stepUp,
+    required this.stepDown,
   });
 
   /// Evaluates [input] (the raw text of the quantity field).
@@ -32,14 +34,37 @@ final class TicketEvaluation extends Equatable {
     required Money heldCostBasis,
     required int maxQuantity,
   }) {
-    final maxBuyable = math.min(balance.wholeUnitsAt(price), maxQuantity);
+    int maxOn(OrderSide side) => QuantityLimits.maxFor(
+      side: side,
+      price: price,
+      balance: balance,
+      heldQuantity: heldQuantity,
+      maxQuantity: maxQuantity,
+    );
+    final maxBuyable = maxOn(OrderSide.buy);
+    final maxForSide = maxOn(side);
+    final typed = _typedWholeNumber(input, maxQuantity);
+    TicketEvaluation build({
+      required TicketValidation validation,
+      required int? quantity,
+      required Money? estimatedTotal,
+      required LedgerChange? change,
+    }) => TicketEvaluation(
+      validation: validation,
+      quantity: quantity,
+      estimatedTotal: estimatedTotal,
+      change: change,
+      maxBuyable: maxBuyable,
+      maxForSide: maxForSide,
+      stepUp: QuantityLimits.stepUp(typed, limit: maxForSide),
+      stepDown: QuantityLimits.stepDown(typed, limit: maxForSide),
+    );
     TicketEvaluation invalid(TicketValidation validation, {int? quantity}) =>
-        TicketEvaluation(
+        build(
           validation: validation,
           quantity: quantity,
           estimatedTotal: quantity == null ? null : price.times(quantity),
           change: null,
-          maxBuyable: maxBuyable,
         );
 
     if (side == OrderSide.sell && heldQuantity == 0) {
@@ -58,12 +83,11 @@ final class TicketEvaluation extends Equatable {
       maxQuantity: maxQuantity,
     );
     return switch (outcome) {
-      Ok(value: final change) => TicketEvaluation(
+      Ok(value: final change) => build(
         validation: const TicketValid(),
         quantity: quantity,
         estimatedTotal: change.value,
         change: change,
-        maxBuyable: maxBuyable,
       ),
       Err(failure: InsufficientFunds(:final required, :final available)) =>
         invalid(
@@ -84,6 +108,14 @@ final class TicketEvaluation extends Equatable {
   static final RegExp _digits = RegExp(r'^\d+$');
   static final RegExp _negativeNumber = RegExp(r'^-\d+([.,]\d+)?$');
   static final RegExp _zeroDigits = RegExp(r'^[0.,-]+$');
+
+  /// The whole number in [input] for the stepper to count from, or null
+  /// when there is none. Digits too long for an int count as above [max].
+  static int? _typedWholeNumber(String input, int max) {
+    final text = input.trim();
+    if (!_digits.hasMatch(text)) return null;
+    return int.tryParse(text) ?? max + 1;
+  }
 
   /// A whole quantity in 1..[max], or null with the reason it is not one.
   static ({int? quantity, TicketValidation problem}) _parse(
@@ -128,6 +160,16 @@ final class TicketEvaluation extends Equatable {
   /// per-order maximum.
   final int maxBuyable;
 
+  /// What the Max control fills in: [maxBuyable] on a buy, the shares held
+  /// on a sell (capped the same way). 0 when nothing can be traded.
+  final int maxForSide;
+
+  /// The quantity one tap on + sets, or null when + is unavailable.
+  final int? stepUp;
+
+  /// The quantity one tap on − sets, or null when − is unavailable.
+  final int? stepDown;
+
   @override
   List<Object?> get props => [
     validation,
@@ -135,5 +177,8 @@ final class TicketEvaluation extends Equatable {
     estimatedTotal,
     change,
     maxBuyable,
+    maxForSide,
+    stepUp,
+    stepDown,
   ];
 }
