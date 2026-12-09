@@ -70,7 +70,10 @@ class MarketBreadthBar extends StatelessWidget {
             borderRadius: AppRadii.pill,
             child: SizedBox(
               height: _barHeight,
+              // Stretch: a childless ColoredBox otherwise sizes itself to
+              // zero height and the bar is never painted.
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Segment(flex: breadth.advancing, color: trading.gain),
                   _Segment(flex: breadth.declining, color: trading.loss),

@@ -35,6 +35,21 @@ void main() {
     expect(flexes, [6, 3, 1]);
   });
 
+  testWidgets('paints every segment at the full bar height', (tester) async {
+    await tester.pumpWidget(app(breadth));
+
+    final segments = find.descendant(
+      of: find.byType(Expanded),
+      matching: find.byType(ColoredBox),
+    );
+    expect(segments, findsNWidgets(3));
+    for (final element in segments.evaluate()) {
+      final size = (element.renderObject! as RenderBox).size;
+      expect(size.height, 6);
+      expect(size.width, greaterThan(0));
+    }
+  });
+
   testWidgets('draws a neutral track when nothing has moved', (tester) async {
     await tester.pumpWidget(
       app(const MarketBreadth(advancing: 0, declining: 0, unchanged: 0)),
