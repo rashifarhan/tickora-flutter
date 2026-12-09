@@ -1,9 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
+import 'package:tickora/core/widgets/max_content_width.dart';
 import 'package:tickora/core/widgets/simulated_badge.dart';
 
-/// Standard tab screen frame: Fraunces title on the left, a simulated badge
-/// on the right, and the screen body below.
+/// Standard screen frame: Fraunces title on the left, a simulated badge on
+/// the right, and the screen body below, capped to a readable width.
+///
+/// When the title and badge do not fit on one line (narrow phone, large
+/// text), the badge reflows onto its own line under the title, and the bar
+/// grows to fit the scaled title instead of shrinking it.
 class TitledScreen extends StatelessWidget {
   const TitledScreen({
     required this.title,
@@ -17,16 +24,108 @@ class TitledScreen extends StatelessWidget {
   final Widget body;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(title),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: AppSpacing.md),
-          child: Center(child: SimulatedBadge(label: badgeLabel)),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final header = _HeaderLayout.measure(
+        context,
+        title: title,
+        badgeLabel: badgeLabel,
+        width: constraints.maxWidth,
+      );
+      final badge = SimulatedBadge(label: badgeLabel);
+
+      return Scaffold(
+        appBar: AppBar(
+          toolbarHeight: header.toolbarHeight,
+          title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+          actions: header.badgeInline
+              ? [
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.md),
+                    child: Center(child: badge),
+                  ),
+                ]
+              : null,
+          bottom: header.badgeInline
+              ? null
+              : PreferredSize(
+                  preferredSize: Size.fromHeight(header.badgeRowHeight),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      0,
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                    ),
+                    child: Align(alignment: Alignment.centerLeft, child: badge),
+                  ),
+                ),
         ),
-      ],
-    ),
-    body: SafeArea(top: false, child: body),
+        body: SafeArea(top: false, child: MaxContentWidth(child: body)),
+      );
+    },
   );
+}
+
+/// Measures the scaled title and badge to decide how the header lays out.
+final class _HeaderLayout {
+  const _HeaderLayout({
+    required this.toolbarHeight,
+    required this.badgeInline,
+    required this.badgeRowHeight,
+  });
+
+  factory _HeaderLayout.measure(
+    BuildContext context, {
+    required String title,
+    required String badgeLabel,
+    required double width,
+  }) {
+    final theme = Theme.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final leading = (ModalRoute.of(context)?.canPop ?? false)
+        ? kToolbarHeight
+        : 0.0;
+    // NavigationToolbar keeps a gap on each side of the title.
+    final available = math.max(0, width - leading - 2 * AppSpacing.md);
+
+    TextPainter measure(String text, TextStyle? style, {int? maxLines}) =>
+        TextPainter(
+          text: TextSpan(text: text, style: style),
+          textScaler: scaler,
+          textDirection: direction,
+          maxLines: maxLines,
+        )..layout(maxWidth: available.toDouble());
+
+    final titleStyle =
+        theme.appBarTheme.titleTextStyle ?? theme.textTheme.titleLarge;
+    final titleOneLine = measure(title, titleStyle, maxLines: 1);
+    final titleWrapped = measure(title, titleStyle, maxLines: 2);
+    final badgeText = measure(badgeLabel, theme.textTheme.labelSmall);
+
+    final badgeInline =
+        !titleOneLine.didExceedMaxLines &&
+        titleOneLine.width +
+                AppSpacing.md +
+                badgeText.width +
+                SimulatedBadge.chromeWidth <=
+            available;
+    final titleHeight = badgeInline ? titleOneLine.height : titleWrapped.height;
+    final layout = _HeaderLayout(
+      toolbarHeight: math.max(kToolbarHeight, titleHeight + 2 * AppSpacing.xs),
+      badgeInline: badgeInline,
+      badgeRowHeight:
+          badgeText.height + SimulatedBadge.chromeHeight + AppSpacing.xs,
+    );
+
+    titleOneLine.dispose();
+    titleWrapped.dispose();
+    badgeText.dispose();
+    return layout;
+  }
+
+  final double toolbarHeight;
+  final bool badgeInline;
+  final double badgeRowHeight;
 }

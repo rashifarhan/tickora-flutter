@@ -20,7 +20,11 @@ void main() {
     expect(find.text(AppStrings.simulatedMarket), findsOneWidget);
   });
 
-  testWidgets('switches between the four tabs', (tester) async {
+  testWidgets('switches between the four tabs on a phone', (tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await pumpApp(tester);
 
     for (final (tab, title) in [

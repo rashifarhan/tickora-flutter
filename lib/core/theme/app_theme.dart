@@ -136,6 +136,16 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: p.background,
+        indicatorColor: p.segmentFill,
+        elevation: 0,
+        labelType: NavigationRailLabelType.all,
+        selectedIconTheme: IconThemeData(color: p.ink),
+        unselectedIconTheme: IconThemeData(color: p.muted),
+        selectedLabelTextStyle: textTheme.labelMedium,
+        unselectedLabelTextStyle: textTheme.labelMedium,
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.ink,
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: p.background),

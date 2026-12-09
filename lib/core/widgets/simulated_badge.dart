@@ -11,6 +11,16 @@ class SimulatedBadge extends StatelessWidget {
   final String label;
 
   static const double _dotSize = 6;
+  static const double _dotGap = AppSpacing.xs - 2;
+  static const double _paddingH = AppSpacing.sm;
+  static const double _paddingV = AppSpacing.xxs + 2;
+
+  /// Width the pill adds around its label (padding, dot and gap), so layouts
+  /// can measure the badge without building it.
+  static const double chromeWidth = 2 * _paddingH + _dotSize + _dotGap;
+
+  /// Height the pill adds around its label.
+  static const double chromeHeight = 2 * _paddingV;
 
   @override
   Widget build(BuildContext context) {
@@ -28,8 +38,8 @@ class SimulatedBadge extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xxs + 2,
+            horizontal: _paddingH,
+            vertical: _paddingV,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -41,7 +51,7 @@ class SimulatedBadge extends StatelessWidget {
                 ),
                 child: const SizedBox.square(dimension: _dotSize),
               ),
-              const SizedBox(width: AppSpacing.xs - 2),
+              const SizedBox(width: _dotGap),
               Flexible(
                 child: Text(
                   label,
