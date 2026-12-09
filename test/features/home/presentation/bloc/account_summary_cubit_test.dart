@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tickora/core/constants/trading_constants.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/result/failure.dart';
 import 'package:tickora/features/home/domain/entities/account_summary.dart';
@@ -77,6 +78,22 @@ void main() {
     expect(summary.holdings.currentValue.paise, 2 * (_tcsSeed + 500));
     expect(summary.accountValue.paise, 9232130 + 2 * (_tcsSeed + 500));
     expect(summary.holdings.pnl.paise, 1000);
+  });
+
+  test('the overall change is measured from the starting wallet', () async {
+    holdings.commit([
+      const Holding(symbol: 'TCS', quantity: 2, costBasis: Money(767870)),
+    ]);
+    wallet.commit(const Money(10000000 - 767870));
+    final cubit = buildCubit();
+    await _settle();
+    expect(summaryOf(cubit).startingFunds, kStartingWallet);
+    expect(summaryOf(cubit).overallChange.paise, 2 * _tcsSeed - 767870);
+
+    market.setPrice('TCS', const Money(_tcsSeed - 500));
+    await _settle();
+
+    expect(summaryOf(cubit).overallChange.paise, 2 * (_tcsSeed - 500) - 767870);
   });
 
   test('a tick on a stock not held emits nothing', () async {
