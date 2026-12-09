@@ -92,6 +92,7 @@ These values are the tokens. Change them here and in `core/theme` together, neve
 | muted text | `#5E5A52` | `#ADA699` |
 | secondary text | `#4A463F` | `#C9C2B4` |
 | border | `#D9D2C3` | `#3A362F` |
+| input border (text fields; ≥ 3:1 on surface and background) | `#8C8578` | `#746D61` |
 | divider | `#E3DED2` | `#2E2B26` |
 | row divider | `#EFEBE2` | `#2A2722` |
 | segment / badge fill | `#E7E1D4` | `#26231F` |

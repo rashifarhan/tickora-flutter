@@ -10,6 +10,7 @@ final class AppPalette {
     required this.muted,
     required this.secondaryText,
     required this.border,
+    required this.inputBorder,
     required this.divider,
     required this.rowDivider,
     required this.segmentFill,
@@ -30,6 +31,7 @@ final class AppPalette {
     muted: Color(0xFF5E5A52),
     secondaryText: Color(0xFF4A463F),
     border: Color(0xFFD9D2C3),
+    inputBorder: Color(0xFF8C8578),
     divider: Color(0xFFE3DED2),
     rowDivider: Color(0xFFEFEBE2),
     segmentFill: Color(0xFFE7E1D4),
@@ -50,6 +52,7 @@ final class AppPalette {
     muted: Color(0xFFADA699),
     secondaryText: Color(0xFFC9C2B4),
     border: Color(0xFF3A362F),
+    inputBorder: Color(0xFF746D61),
     divider: Color(0xFF2E2B26),
     rowDivider: Color(0xFF2A2722),
     segmentFill: Color(0xFF26231F),
@@ -69,6 +72,10 @@ final class AppPalette {
   final Color muted;
   final Color secondaryText;
   final Color border;
+
+  /// Outline of text inputs. Darker than [border] so the field boundary
+  /// meets WCAG 1.4.11 (at least 3:1 against both surface and background).
+  final Color inputBorder;
   final Color divider;
   final Color rowDivider;
   final Color segmentFill;

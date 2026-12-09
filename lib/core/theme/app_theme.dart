@@ -102,11 +102,11 @@ abstract final class AppTheme {
         fillColor: p.surface,
         border: OutlineInputBorder(
           borderRadius: AppRadii.input,
-          borderSide: BorderSide(color: p.border),
+          borderSide: BorderSide(color: p.inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadii.input,
-          borderSide: BorderSide(color: p.border),
+          borderSide: BorderSide(color: p.inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadii.input,
