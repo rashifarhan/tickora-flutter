@@ -1,9 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:tickora/core/strings/app_strings.dart';
-import 'package:tickora/core/widgets/coming_soon_view.dart';
-import 'package:tickora/core/widgets/titled_screen.dart';
+import 'dart:async';
 
-/// Buy/sell ticket for one stock. Implemented in issue #4.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tickora/app/router/app_routes.dart';
+import 'package:tickora/core/strings/app_strings.dart';
+import 'package:tickora/core/strings/trading_strings.dart';
+import 'package:tickora/core/widgets/app_error_view.dart';
+import 'package:tickora/core/widgets/app_loading_view.dart';
+import 'package:tickora/core/widgets/titled_screen.dart';
+import 'package:tickora/features/trading/presentation/bloc/ticket_status.dart';
+import 'package:tickora/features/trading/presentation/bloc/trade_ticket_bloc.dart';
+import 'package:tickora/features/trading/presentation/bloc/trade_ticket_state.dart';
+import 'package:tickora/features/trading/presentation/widgets/ticket_form.dart';
+
+/// Buy/sell ticket for one stock. Expects a [TradeTicketBloc] above it.
 class TradeScreen extends StatelessWidget {
   const TradeScreen({required this.symbol, super.key});
 
@@ -14,6 +26,53 @@ class TradeScreen extends StatelessWidget {
   Widget build(BuildContext context) => TitledScreen(
     title: symbol,
     badgeLabel: AppStrings.virtualFunds,
-    body: const ComingSoonView(icon: Icons.swap_vert),
+    body: BlocConsumer<TradeTicketBloc, TradeTicketState>(
+      listenWhen: (previous, current) => previous.status != current.status,
+      listener: _onStatusChanged,
+      builder: (context, state) => switch (state) {
+        TicketLoading() => const AppLoadingView(),
+        TicketUnavailable(:final problem) => _Unavailable(problem: problem),
+        final TicketReady ready => TicketForm(state: ready),
+      },
+    ),
   );
+
+  static void _onStatusChanged(BuildContext context, TradeTicketState state) {
+    switch (state.status) {
+      case TicketSucceeded(:final orderId):
+        unawaited(HapticFeedback.mediumImpact());
+        // Replace the ticket, so Back cannot resubmit the order.
+        context.go(AppRoutes.confirmationFor(orderId));
+      case TicketRejected():
+        unawaited(HapticFeedback.heavyImpact());
+      case TicketEditing() || TicketSubmitting():
+        break;
+    }
+  }
+}
+
+class _Unavailable extends StatelessWidget {
+  const _Unavailable({required this.problem});
+
+  final TicketProblem problem;
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, message) = switch (problem) {
+      TicketProblem.unknownSymbol => (
+        TradingStrings.unknownSymbolTitle,
+        TradingStrings.unknownSymbolMessage,
+      ),
+      TicketProblem.ledgerUnavailable => (
+        TradingStrings.ledgerUnavailableTitle,
+        TradingStrings.ledgerUnavailableMessage,
+      ),
+    };
+    return AppErrorView(
+      title: title,
+      message: message,
+      actionLabel: AppStrings.goHome,
+      onAction: () => context.go(AppRoutes.watchlist),
+    );
+  }
 }
