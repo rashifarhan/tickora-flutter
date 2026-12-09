@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:tickora/core/result/failure.dart';
+import 'package:tickora/features/portfolio/domain/entities/order_day_group.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_filter.dart';
 import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
@@ -33,14 +34,20 @@ final class OrdersFailed extends OrdersState {
 }
 
 /// At least one order exists. [orders] holds those matching [filter],
-/// newest first, and may be empty when none match.
+/// newest first, and may be empty when none match; [days] holds the same
+/// orders split by local calendar day.
 final class OrdersLoaded extends OrdersState {
-  OrdersLoaded({required this.filter, required List<TradeOrder> orders})
-    : orders = List.unmodifiable(orders);
+  OrdersLoaded({
+    required this.filter,
+    required List<TradeOrder> orders,
+    required List<OrderDayGroup> days,
+  }) : orders = List.unmodifiable(orders),
+       days = List.unmodifiable(days);
 
   final OrderFilter filter;
   final List<TradeOrder> orders;
+  final List<OrderDayGroup> days;
 
   @override
-  List<Object> get props => [filter, orders];
+  List<Object> get props => [filter, orders, days];
 }

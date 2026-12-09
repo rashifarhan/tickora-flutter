@@ -17,6 +17,7 @@ import 'package:tickora/features/portfolio/presentation/screens/order_confirmati
 import 'package:tickora/features/portfolio/presentation/screens/portfolio_screen.dart';
 import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
+import '../../../helpers/fake_clock.dart';
 import '../../../helpers/fake_market_repository.dart';
 import '../fakes/fake_holdings_repository.dart';
 import '../fakes/fake_order_history_repository.dart';
@@ -30,11 +31,16 @@ final class PortfolioHarness {
     List<Holding> holdings = const [],
     List<TradeOrder> orders = const [],
     Money balance = const Money(10000000),
-  }) : holdingsRepository = FakeHoldingsRepository(holdings),
+    FakeClock? clock,
+  }) : clock = clock ?? FakeClock(),
+       holdingsRepository = FakeHoldingsRepository(holdings),
        historyRepository = FakeOrderHistoryRepository(orders),
        walletRepository = FakeWalletRepository(balance);
 
   final FakeMarketRepository market = FakeMarketRepository();
+
+  /// Decides which orders count as today and yesterday.
+  final FakeClock clock;
   final FakeHoldingsRepository holdingsRepository;
   final FakeOrderHistoryRepository historyRepository;
   final FakeWalletRepository walletRepository;
@@ -61,7 +67,9 @@ final class PortfolioHarness {
               valuePortfolio: const ValuePortfolio(),
             ),
           ),
-          BlocProvider(create: (_) => OrdersCubit(historyRepository)),
+          BlocProvider(
+            create: (_) => OrdersCubit(historyRepository, clock: clock),
+          ),
           BlocProvider(create: (_) => VirtualFundsCubit(walletRepository)),
         ],
         child: PortfolioScreen(showOrders: showOrders),

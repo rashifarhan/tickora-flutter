@@ -1,14 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tickora/core/result/failure.dart';
+import 'package:tickora/features/portfolio/domain/entities/order_day.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_filter.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/orders_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/orders_state.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
 
+import '../../../../helpers/fake_clock.dart';
 import '../../fakes/fake_order_history_repository.dart';
 import '../../fakes/order_builder.dart';
 
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
+
+// Local times converted to UTC, so day grouping does not depend on the
+// machine's time zone.
+final DateTime _now = DateTime(2026, 12, 9, 12).toUtc();
+DateTime _localUtc(int day, int hour) => DateTime(2026, 12, day, hour).toUtc();
 
 void main() {
   late FakeOrderHistoryRepository history;
@@ -16,20 +23,20 @@ void main() {
   final sellNewest = buildOrder(
     id: 'o3',
     side: OrderSide.sell,
-    executedAt: DateTime.utc(2026, 12, 9, 6),
+    executedAt: _localUtc(9, 11),
   );
   final buyMiddle = buildOrder(
     id: 'o2',
     symbol: 'INFY',
-    executedAt: DateTime.utc(2026, 12, 9, 5),
+    executedAt: _localUtc(9, 10),
   );
-  final buyOldest = buildOrder(id: 'o1', executedAt: DateTime.utc(2026, 12, 9));
+  final buyOldest = buildOrder(id: 'o1', executedAt: _localUtc(8, 15));
 
   setUp(() => history = FakeOrderHistoryRepository());
   tearDown(() => history.dispose());
 
   OrdersCubit buildCubit() {
-    final cubit = OrdersCubit(history);
+    final cubit = OrdersCubit(history, clock: FakeClock(_now));
     addTearDown(cubit.close);
     return cubit;
   }
@@ -54,6 +61,30 @@ void main() {
     expect((cubit.state as OrdersLoaded).filter, OrderFilter.all);
   });
 
+  test('splits the history into today and yesterday', () async {
+    history.commit([sellNewest, buyMiddle, buyOldest]);
+    final cubit = buildCubit();
+    await _settle();
+
+    final days = (cubit.state as OrdersLoaded).days;
+    expect(days.map((group) => group.day), [
+      OrderDay.today,
+      OrderDay.yesterday,
+    ]);
+    expect(days.first.orders.map((order) => order.id), ['o3', 'o2']);
+    expect(days.last.orders.map((order) => order.id), ['o1']);
+  });
+
+  test('day groups follow the filter', () async {
+    history.commit([sellNewest, buyMiddle, buyOldest]);
+    final cubit = buildCubit()..filterChanged(OrderFilter.sell);
+    await _settle();
+
+    final days = (cubit.state as OrdersLoaded).days;
+    expect(days.single.day, OrderDay.today);
+    expect(days.single.orders.map((order) => order.id), ['o3']);
+  });
+
   test('the buy and sell filters keep newest first', () async {
     history.commit([sellNewest, buyMiddle, buyOldest]);
     final cubit = buildCubit()..filterChanged(OrderFilter.buy);
@@ -76,7 +107,7 @@ void main() {
 
     expect(
       cubit.state,
-      OrdersLoaded(filter: OrderFilter.sell, orders: const []),
+      OrdersLoaded(filter: OrderFilter.sell, orders: const [], days: const []),
     );
   });
 
