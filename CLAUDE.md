@@ -137,4 +137,4 @@ feed pauses when app is backgrounded and refreshes on resume · NSE tick size �
 starting wallet is one constant `kStartingWallet` = ₹1,00,000 (`Money(10000000)`) ·
 tick-rate presets Normal / Stress / Extreme = 1 / 5 / 10 per stock (10 / 50 / 100 total) ·
 default watchlist seeded only on first DB creation, never recreated after the user deletes it ·
-P&L sort is by absolute ₹ (desc) with symbol tie-break.
+P&L sort is by P&L in rupees, signed, highest first (gains above losses, so a row moves when it crosses zero), with a symbol tie-break.
