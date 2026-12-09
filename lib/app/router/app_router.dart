@@ -37,7 +37,12 @@ GoRouter createAppRouter(AppPages pages) => GoRouter(
         if (symbol == null || !StockCatalog.contains(symbol)) {
           return const NotFoundScreen();
         }
-        return pages.trade(symbol);
+        return pages.trade(
+          symbol,
+          sell:
+              state.uri.queryParameters[AppRoutes.sideParam] ==
+              AppRoutes.sellValue,
+        );
       },
     ),
     GoRoute(

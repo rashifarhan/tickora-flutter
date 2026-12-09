@@ -70,6 +70,12 @@ void main() {
       expect(appBarTitle('TCS'), findsOneWidget);
     });
 
+    testWidgets('trade opens on the sell side for a holding', (tester) async {
+      await pumpAt(tester, AppRoutes.tradeFor('TCS', sell: true));
+      expect(appBarTitle('TCS'), findsOneWidget);
+      expect(AppRoutes.tradeFor('TCS', sell: true), '/trade/TCS?side=sell');
+    });
+
     testWidgets('trade for an unknown symbol shows not found', (tester) async {
       await pumpAt(tester, AppRoutes.tradeFor('NOTASTOCK'));
       expect(find.text(AppStrings.pageNotFoundTitle), findsOneWidget);

@@ -24,8 +24,15 @@ abstract final class AppRoutes {
 
   static const String initial = home;
 
-  static String tradeFor(String symbol) =>
-      '/trade/${Uri.encodeComponent(symbol)}';
+  /// Query parameter on [trade] that opens the ticket on the Sell side.
+  static const String sideParam = 'side';
+  static const String sellValue = 'sell';
+
+  /// The ticket for [symbol], on Buy unless [sell] (for example from a
+  /// holding).
+  static String tradeFor(String symbol, {bool sell = false}) =>
+      '/trade/${Uri.encodeComponent(symbol)}'
+      '${sell ? '?$sideParam=$sellValue' : ''}';
 
   static String confirmationFor(String orderId) =>
       '/confirmation/${Uri.encodeComponent(orderId)}';

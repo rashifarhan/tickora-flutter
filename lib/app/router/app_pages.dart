@@ -34,8 +34,9 @@ final class AppPages {
   /// `showOrders` opens the Orders segment instead of Holdings.
   final Widget Function({required bool showOrders}) portfolio;
 
-  /// The symbol is already validated against the catalog.
-  final Widget Function(String symbol) trade;
+  /// The symbol is already validated against the catalog. `sell` opens the
+  /// ticket on the Sell side.
+  final Widget Function(String symbol, {required bool sell}) trade;
 
   final Widget Function(String orderId) confirmation;
   final Widget Function() settings;
@@ -52,7 +53,8 @@ final class AppPages {
     title: showOrders ? AppStrings.ordersTitle : AppStrings.portfolioTitle,
   );
 
-  static Widget _trade(String symbol) => PlaceholderPage(title: symbol);
+  static Widget _trade(String symbol, {required bool sell}) =>
+      PlaceholderPage(title: symbol);
 
   static Widget _confirmation(String orderId) =>
       const PlaceholderPage(title: AppStrings.orderConfirmationTitle);
