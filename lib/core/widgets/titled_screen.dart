@@ -2,20 +2,20 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:tickora/core/strings/app_strings.dart';
-import 'package:tickora/core/strings/screen_guide.dart';
+import 'package:tickora/core/strings/glossary_entry.dart';
 import 'package:tickora/core/strings/settings_strings.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/widgets/header_actions_scope.dart';
+import 'package:tickora/core/widgets/key_terms_sheet.dart';
 import 'package:tickora/core/widgets/max_content_width.dart';
-import 'package:tickora/core/widgets/screen_guide_sheet.dart';
 import 'package:tickora/core/widgets/simulated_label.dart';
 
 /// Standard screen frame: a Fraunces title with a "● Simulated market" pill
 /// under it, header icons on the right, and the body capped to a readable
 /// width.
 ///
-/// The icons are the screen's own [actions], then help (the screen's
-/// [guide], when it has one), then
+/// The icons are the screen's own [actions], then help (the screen's key
+/// [terms], when it has any), then
 /// Settings when a [HeaderActionsScope] provides it (the tab screens). The
 /// title wraps to two lines and the bar grows with the text scale instead of
 /// shrinking the text.
@@ -25,7 +25,7 @@ class TitledScreen extends StatelessWidget {
     required this.simulatedLabel,
     required this.body,
     this.actions = const [],
-    this.guide,
+    this.terms = const [],
     super.key,
   });
 
@@ -38,17 +38,18 @@ class TitledScreen extends StatelessWidget {
   /// Screen-specific icon buttons, placed before help and settings.
   final List<Widget> actions;
 
-  /// What the ? button explains for this screen; no button when null.
-  final ScreenGuide? guide;
+  /// The terms this screen shows, explained behind the ? button; no button
+  /// when empty.
+  final List<GlossaryEntry> terms;
 
   @override
   Widget build(BuildContext context) {
     final scope = HeaderActionsScope.maybeOf(context);
     final allActions = [
       ...actions,
-      if (guide case final guide?)
+      if (terms.isNotEmpty)
         IconButton(
-          onPressed: () => ScreenGuideSheet.show(context, guide),
+          onPressed: () => KeyTermsSheet.show(context, terms),
           icon: const Icon(Icons.help_outline),
           tooltip: AppStrings.openHelp,
         ),

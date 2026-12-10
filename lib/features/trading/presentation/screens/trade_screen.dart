@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/core/strings/app_strings.dart';
-import 'package:tickora/core/strings/screen_guides.dart';
+import 'package:tickora/core/strings/screen_terms.dart';
 import 'package:tickora/core/strings/trading_strings.dart';
 import 'package:tickora/core/widgets/app_error_view.dart';
 import 'package:tickora/core/widgets/app_loading_view.dart';
@@ -27,7 +27,7 @@ class TradeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TitledScreen(
-    guide: ScreenGuides.trade,
+    terms: ScreenTerms.trade,
     // The stock is named in the ticket's own header; the bar names the order
     // type, which is the only one the simulated market supports.
     title: TradingStrings.marketOrder,

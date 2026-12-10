@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tickora/core/strings/app_strings.dart';
-import 'package:tickora/core/strings/screen_guides.dart';
+import 'package:tickora/core/strings/screen_terms.dart';
 import 'package:tickora/core/strings/watchlist_strings.dart';
 import 'package:tickora/core/widgets/app_empty_state.dart';
 import 'package:tickora/core/widgets/app_error_view.dart';
@@ -34,7 +34,7 @@ class WatchlistScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TitledScreen(
-    guide: ScreenGuides.watchlist,
+    terms: ScreenTerms.watchlist,
     title: AppStrings.watchlistsTitle,
     simulatedLabel: AppStrings.simulatedMarket,
     body: WatchlistNoticeListener(

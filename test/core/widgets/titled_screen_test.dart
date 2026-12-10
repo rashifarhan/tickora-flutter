@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/strings/glossary.dart';
-import 'package:tickora/core/strings/screen_guides.dart';
+import 'package:tickora/core/strings/screen_terms.dart';
 import 'package:tickora/core/strings/settings_strings.dart';
 import 'package:tickora/core/theme/app_theme.dart';
 import 'package:tickora/core/widgets/header_actions_scope.dart';
@@ -14,7 +14,7 @@ void main() {
   Widget app({VoidCallback? onOpenSettings, String title = 'Markets'}) {
     const screen = TitledScreen(
       title: 'Markets',
-      guide: ScreenGuides.markets,
+      terms: ScreenTerms.markets,
       simulatedLabel: AppStrings.simulatedMarket,
       body: SizedBox.shrink(),
     );
@@ -22,7 +22,7 @@ void main() {
         ? screen
         : TitledScreen(
             title: title,
-            guide: ScreenGuides.trade,
+            terms: ScreenTerms.trade,
             simulatedLabel: AppStrings.simulatedMarketAndFunds,
             body: const SizedBox.shrink(),
           );
@@ -43,21 +43,19 @@ void main() {
     expect(label.top, greaterThanOrEqualTo(title.bottom));
   });
 
-  testWidgets('help explains this screen and only its own words', (
-    tester,
-  ) async {
+  testWidgets('help lists only the terms this screen shows', (tester) async {
     await tester.pumpWidget(app());
 
     await tester.tap(find.byTooltip(AppStrings.openHelp));
     await tester.pumpAndSettle();
 
-    expect(find.text(ScreenGuides.markets.title), findsOneWidget);
-    expect(find.text(ScreenGuides.markets.actions.first), findsOneWidget);
+    expect(find.text(AppStrings.keyTermsTitle), findsWidgets);
     expect(find.text(Glossary.ltp.term), findsOneWidget);
+    expect(find.text(Glossary.ltp.explanation), findsOneWidget);
     expect(find.text(Glossary.averageCost.term), findsNothing);
   });
 
-  testWidgets('a screen without a guide has no help button', (tester) async {
+  testWidgets('a screen without terms has no help button', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),

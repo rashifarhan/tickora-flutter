@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/core/strings/app_strings.dart';
-import 'package:tickora/core/strings/screen_guides.dart';
+import 'package:tickora/core/strings/screen_terms.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/widgets/titled_screen.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/holdings_view.dart';
@@ -27,7 +27,7 @@ class PortfolioScreen extends StatelessWidget {
         ? PortfolioSegment.orders
         : PortfolioSegment.holdings;
     return TitledScreen(
-      guide: ScreenGuides.portfolio,
+      terms: ScreenTerms.portfolio,
       title: AppStrings.portfolioTitle,
       simulatedLabel: AppStrings.virtualFunds,
       body: Column(
