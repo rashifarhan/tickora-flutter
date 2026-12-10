@@ -37,11 +37,7 @@ abstract final class HomeStrings {
       'Prices paused. Showing the last simulated prices.';
 
   // Market pulse
-  static const String marketPulseTitle = 'Market pulse';
-  static const String explore = 'Explore';
-  static const String exploreMarkets = 'Explore the Markets tab';
-  static String breadthCaption(int stockCount) =>
-      'Across the $stockCount simulated stocks';
+  static const String pulseSeparator = ' · ';
   static const String openMarkets = 'Open markets';
 
   // Watchlist preview

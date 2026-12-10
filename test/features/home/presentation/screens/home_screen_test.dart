@@ -5,7 +5,9 @@ import 'package:tickora/core/market/widgets/market_breadth_bar.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/money/money_format.dart';
 import 'package:tickora/core/strings/home_strings.dart';
+import 'package:tickora/core/strings/market_strings.dart';
 import 'package:tickora/features/home/presentation/widgets/account_summary_section.dart';
+import 'package:tickora/features/home/presentation/widgets/market_breadth_section.dart';
 import 'package:tickora/features/home/presentation/widgets/welcome_card.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/watchlist/domain/entities/watchlist.dart';
@@ -156,20 +158,30 @@ void main() {
       final app = HomeTestApp();
       await app.pump(tester);
 
-      await tester.tap(find.byType(LiveMarketBreadthBar));
+      await tester.tap(find.byType(LiveBreadthSummary));
       await tester.pumpAndSettle();
 
       expect(app.location, '/markets');
     });
 
-    testWidgets('Explore opens the Markets tab', (tester) async {
+    testWidgets('the market pulse is one row of counts, without a bar', (
+      tester,
+    ) async {
       final app = HomeTestApp();
       await app.pump(tester);
 
-      await tester.tap(find.text(HomeStrings.explore));
-      await tester.pumpAndSettle();
+      app.market.setPrice('TCS', const Money(tcsSeed + 500));
+      await tester.pump(Duration.zero);
 
-      expect(app.location, '/markets');
+      final row = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(LiveBreadthSummary),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(row.textSpan?.toPlainText(), contains(MarketStrings.rising(1)));
+      expect(row.textSpan?.toPlainText(), contains(MarketStrings.falling(0)));
+      expect(find.byType(MarketBreadthBar), findsNothing);
     });
 
     testWidgets('an empty watchlist offers a way to the Watchlist tab', (

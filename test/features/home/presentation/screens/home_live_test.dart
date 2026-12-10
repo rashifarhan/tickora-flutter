@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tickora/core/market/market_breadth.dart';
 import 'package:tickora/core/market/widgets/live_price_text.dart';
-import 'package:tickora/core/market/widgets/market_breadth_bar.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/money/money_format.dart';
 import 'package:tickora/core/result/failure.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/strings/home_strings.dart';
+import 'package:tickora/core/strings/market_strings.dart';
 import 'package:tickora/features/home/presentation/widgets/live_change_percent_text.dart';
+import 'package:tickora/features/home/presentation/widgets/market_breadth_section.dart';
 import 'package:tickora/features/home/presentation/widgets/watchlist_preview_row.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/watchlist/domain/entities/watchlist.dart';
@@ -78,14 +78,25 @@ void main() {
     );
   });
 
-  testWidgets('the breadth bar follows the feed', (tester) async {
-    MarketBreadth shownBreadth() =>
-        tester.widget<MarketBreadthBar>(find.byType(MarketBreadthBar)).breadth;
+  testWidgets('the market pulse follows the feed', (tester) async {
+    String shownPulse() => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byType(LiveBreadthSummary),
+            matching: find.byType(Text),
+          ),
+        )
+        .textSpan!
+        .toPlainText();
     final app = HomeTestApp();
     await app.pump(tester);
     expect(
-      shownBreadth(),
-      const MarketBreadth(advancing: 0, declining: 0, unchanged: 10),
+      shownPulse(),
+      allOf(
+        contains(MarketStrings.rising(0)),
+        contains(MarketStrings.unchanged(10)),
+        contains(MarketStrings.falling(0)),
+      ),
     );
 
     app.market
@@ -94,8 +105,12 @@ void main() {
     await deliverTick(tester);
 
     expect(
-      shownBreadth(),
-      const MarketBreadth(advancing: 1, declining: 1, unchanged: 8),
+      shownPulse(),
+      allOf(
+        contains(MarketStrings.rising(1)),
+        contains(MarketStrings.unchanged(8)),
+        contains(MarketStrings.falling(1)),
+      ),
     );
   });
 
