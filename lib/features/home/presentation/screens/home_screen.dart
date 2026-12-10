@@ -25,7 +25,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TitledScreen(
-    title: AppStrings.homeTitle,
+    title: AppStrings.wordmark,
     simulatedLabel: AppStrings.simulatedMarket,
     body: RefreshWhenShown(
       onShown: () => context.read<WatchlistPreviewCubit>().refreshActiveList(),

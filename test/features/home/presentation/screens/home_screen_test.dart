@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tickora/core/constants/trading_constants.dart';
+import 'package:tickora/core/market/widgets/market_breadth_bar.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/money/money_format.dart';
 import 'package:tickora/core/strings/home_strings.dart';
@@ -36,12 +37,6 @@ void main() {
         topOf(tester, find.byType(WelcomeCard)),
         lessThan(topOf(tester, find.byType(AccountSummarySection))),
       );
-      final startingFunds = MoneyFormat.rupees(kStartingWallet);
-      expect(
-        find.text(HomeStrings.firstTimeFundsNote(startingFunds)),
-        findsOneWidget,
-      );
-      expect(find.text(HomeStrings.unrealisedPnl), findsNothing);
     });
 
     testWidgets('a returning user sees the summary first, then the welcome', (
@@ -58,23 +53,7 @@ void main() {
         topOf(tester, find.byType(AccountSummarySection)),
         lessThan(topOf(tester, find.byType(WelcomeCard))),
       );
-      expect(find.text(HomeStrings.unrealisedPnl), findsOneWidget);
       expect(find.text(MoneyFormat.rupees(kStartingWallet)), findsOneWidget);
-    });
-
-    testWidgets('a returning user who sold everything sees no P&L line', (
-      tester,
-    ) async {
-      final app = HomeTestApp(
-        orders: [
-          buildOrder(id: 'o1'),
-          buildOrder(id: 'o0'),
-        ],
-      );
-      await app.pump(tester);
-
-      expect(find.text(HomeStrings.noHoldingsNote), findsOneWidget);
-      expect(find.text(HomeStrings.unrealisedPnl), findsNothing);
     });
   });
 
@@ -167,17 +146,27 @@ void main() {
       final app = HomeTestApp();
       await app.pump(tester);
 
-      await tester.tap(find.text(HomeStrings.accountValue));
+      await tester.tap(find.text(HomeStrings.accountValueLabel));
       await tester.pumpAndSettle();
 
       expect(app.location, '/portfolio');
     });
 
-    testWidgets('the breadth line opens the Markets tab', (tester) async {
+    testWidgets('the market pulse card opens the Markets tab', (tester) async {
       final app = HomeTestApp();
       await app.pump(tester);
 
-      await tester.tap(find.text(HomeStrings.breadthCaption));
+      await tester.tap(find.byType(LiveMarketBreadthBar));
+      await tester.pumpAndSettle();
+
+      expect(app.location, '/markets');
+    });
+
+    testWidgets('Explore opens the Markets tab', (tester) async {
+      final app = HomeTestApp();
+      await app.pump(tester);
+
+      await tester.tap(find.text(HomeStrings.explore));
       await tester.pumpAndSettle();
 
       expect(app.location, '/markets');

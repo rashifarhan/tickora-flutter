@@ -10,9 +10,9 @@ import 'package:tickora/features/home/presentation/widgets/account_summary_body.
 import 'package:tickora/features/home/presentation/widgets/section_loading.dart';
 import 'package:tickora/features/home/presentation/widgets/section_message.dart';
 
-/// Total account value and its overall change, then virtual funds, holdings
-/// value and unrealised P&L, all from one valuation pass. Tapping opens the
-/// Portfolio tab.
+/// Total account value and its overall change, then virtual funds and
+/// holdings value, all from one valuation pass. Tapping opens the Portfolio
+/// tab, where unrealised P&L is broken down per holding.
 class AccountSummarySection extends StatelessWidget {
   const AccountSummarySection({super.key});
 

@@ -140,7 +140,11 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('+₹10.00'), findsOneWidget);
+    // Holdings value inside the hero follows the tick too.
+    expect(
+      find.text(MoneyFormat.rupees(const Money(2 * (tcsSeed + 500)))),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a paused feed is noted on price sections and clears itself', (
@@ -180,7 +184,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(HomeStrings.accountErrorTitle), findsNothing);
-    expect(find.text(HomeStrings.accountValue), findsOneWidget);
+    expect(find.text(HomeStrings.accountValueLabel), findsOneWidget);
   });
 
   testWidgets('returning to Home shows a newly chosen active list', (

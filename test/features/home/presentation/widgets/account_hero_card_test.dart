@@ -6,7 +6,6 @@ import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/money/money_format.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/strings/home_strings.dart';
-import 'package:tickora/features/home/presentation/widgets/account_breakdown_card.dart';
 import 'package:tickora/features/home/presentation/widgets/account_hero_card.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 
@@ -23,32 +22,23 @@ void main() {
   Finder inHero(Finder finder) =>
       find.descendant(of: find.byType(AccountHeroCard), matching: finder);
 
-  Finder inBreakdown(Finder finder) =>
-      find.descendant(of: find.byType(AccountBreakdownCard), matching: finder);
-
-  /// The overall pill shows `arrow amount` and `(percent)` exactly.
+  /// The overall line shows `arrow amount (percent) overall` exactly.
   void expectOverall(String arrow, int paise, int bps) {
-    expect(inHero(find.text(HomeStrings.overall)), findsOneWidget);
     expect(
       inHero(
         find.text(
-          HomeStrings.overallAmount(
+          HomeStrings.overallLine(
             arrow,
             MoneyFormat.rupees(Money(paise), signed: true),
+            MoneyFormat.percent(Bps(bps)),
           ),
         ),
       ),
       findsOneWidget,
     );
-    expect(
-      inHero(
-        find.text(HomeStrings.overallPercent(MoneyFormat.percent(Bps(bps)))),
-      ),
-      findsOneWidget,
-    );
   }
 
-  testWidgets('the hero shows the total, and the strip funds and holdings', (
+  testWidgets('one hero card holds the total, funds and holdings value', (
     tester,
   ) async {
     await HomeTestApp(
@@ -56,28 +46,52 @@ void main() {
       balance: const Money(10000000 - 2 * tcsSeed),
     ).pump(tester);
 
-    expect(inHero(find.text(HomeStrings.accountValue)), findsOneWidget);
+    expect(inHero(find.text(HomeStrings.accountValueLabel)), findsOneWidget);
     expect(
       inHero(find.text(MoneyFormat.rupees(kStartingWallet))),
       findsOneWidget,
     );
     expect(
       inHero(
-        find.text(HomeStrings.sinceStart(MoneyFormat.rupees(kStartingWallet))),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      inBreakdown(
         find.text(MoneyFormat.rupees(const Money(10000000 - 2 * tcsSeed))),
       ),
       findsOneWidget,
     );
     expect(
-      inBreakdown(find.text(MoneyFormat.rupees(const Money(2 * tcsSeed)))),
+      inHero(find.text(MoneyFormat.rupees(const Money(2 * tcsSeed)))),
       findsOneWidget,
     );
-    expect(inBreakdown(find.text(HomeStrings.unrealisedPnl)), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.text(HomeStrings.virtualFunds),
+        matching: find.byType(Card),
+      ),
+      findsNothing,
+      reason: 'funds and holdings sit inside the hero, not a second card',
+    );
+  });
+
+  testWidgets('screen readers hear the starting funds behind the change', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await HomeTestApp().pump(tester);
+
+    expect(
+      find.bySemanticsLabel(
+        RegExp(
+          RegExp.escape(
+            HomeStrings.overallSemantics(
+              MoneyFormat.rupees(const Money(0), signed: true),
+              MoneyFormat.percent(const Bps(0)),
+              MoneyFormat.rupees(kStartingWallet),
+            ),
+          ),
+        ),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
   });
 
   testWidgets('an untouched account shows a flat overall change', (
@@ -111,12 +125,9 @@ void main() {
     expectOverall(AppStrings.arrowDown, -100000, -100);
   });
 
-  testWidgets('funds and holdings sit side by side with a rule when wide', (
-    tester,
-  ) async {
+  testWidgets('funds and holdings sit side by side when wide', (tester) async {
     await HomeTestApp().pump(tester);
 
-    expect(inBreakdown(find.byType(VerticalDivider)), findsOneWidget);
     expect(
       tester.getTopLeft(find.text(HomeStrings.holdingsValue)).dy,
       tester.getTopLeft(find.text(HomeStrings.virtualFunds)).dy,
@@ -135,7 +146,6 @@ void main() {
 
     await HomeTestApp().pump(tester, sizeWindow: false);
 
-    expect(inBreakdown(find.byType(VerticalDivider)), findsNothing);
     expect(
       tester.getTopLeft(find.text(HomeStrings.holdingsValue)).dy,
       greaterThan(tester.getTopLeft(find.text(HomeStrings.virtualFunds)).dy),

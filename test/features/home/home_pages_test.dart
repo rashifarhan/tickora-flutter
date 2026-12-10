@@ -87,7 +87,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(HomeStrings.accountValue), findsOneWidget);
+    expect(find.text(HomeStrings.accountValueLabel), findsOneWidget);
     expect(find.text('Core'), findsOneWidget);
     expect(find.byKey(const ValueKey('TCS')), findsOneWidget);
     expect(find.byKey(const ValueKey('o1')), findsOneWidget);
