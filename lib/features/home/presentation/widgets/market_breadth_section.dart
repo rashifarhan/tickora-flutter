@@ -29,9 +29,14 @@ class MarketBreadthSection extends StatelessWidget {
       child: InkWell(
         onTap: () => context.go(AppRoutes.markets),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+          // The chevron glyph sits inside about 8 dp of empty icon box, so
+          // the end inset is smaller to make the visible gap on both sides
+          // equal.
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.xs,
+            AppSpacing.sm,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
