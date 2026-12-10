@@ -30,6 +30,7 @@ final class AppDatabase {
         version: DbSchema.version,
         onConfigure: _configure,
         onCreate: (db, _) => _create(db, clock: clock, newId: newId),
+        onUpgrade: _upgrade,
       ),
     );
     return AppDatabase._(db);
@@ -42,6 +43,15 @@ final class AppDatabase {
     await db.execute('PRAGMA foreign_keys = ON');
   }
 
+  /// Adds what each later version needs; existing rows are never touched.
+  static Future<void> _upgrade(Database db, int from, int to) async {
+    if (from < 2) {
+      final batch = db.batch();
+      DbSchema.createV2.forEach(batch.execute);
+      await batch.commit(noResult: true);
+    }
+  }
+
   static Future<void> _create(
     Database db, {
     required Clock clock,
@@ -49,6 +59,7 @@ final class AppDatabase {
   }) async {
     final batch = db.batch();
     DbSchema.createV1.forEach(batch.execute);
+    DbSchema.createV2.forEach(batch.execute);
 
     for (final stock in StockCatalog.all) {
       batch.insert(DbSchema.stockTable, {

@@ -3,7 +3,9 @@ import 'package:tickora/core/database/db_schema.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/trading/data/models/holding_model.dart';
+import 'package:tickora/features/trading/data/models/rejected_order_model.dart';
 import 'package:tickora/features/trading/data/models/trade_order_model.dart';
+import 'package:tickora/features/trading/domain/entities/rejected_order.dart';
 import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
 /// Parameterized SQL for the ledger tables.
@@ -22,6 +24,8 @@ final class LedgerDao {
   // the later insert is listed first.
   static const String _newestFirst =
       '${DbSchema.colExecutedAt} DESC, rowid DESC';
+  static const String _newestRejectedFirst =
+      '${DbSchema.colRejectedAt} DESC, rowid DESC';
 
   Future<Money> readBalance(DatabaseExecutor db) async {
     final rows = await db.query(
@@ -130,5 +134,29 @@ final class LedgerDao {
       whereArgs: [id],
     );
     return rows.isEmpty ? null : TradeOrderModel.fromRow(rows.first);
+  }
+
+  Future<void> insertRejected(DatabaseExecutor db, RejectedOrder order) =>
+      db.insert(DbSchema.rejectedOrderTable, RejectedOrderModel.toRow(order));
+
+  /// Every rejected attempt, newest first.
+  Future<List<RejectedOrder>> readRejected(DatabaseExecutor db) async {
+    final rows = await db.query(
+      DbSchema.rejectedOrderTable,
+      orderBy: _newestRejectedFirst,
+    );
+    return List.unmodifiable(rows.map(RejectedOrderModel.fromRow));
+  }
+
+  Future<RejectedOrder?> readRejectedOrder(
+    DatabaseExecutor db,
+    String id,
+  ) async {
+    final rows = await db.query(
+      DbSchema.rejectedOrderTable,
+      where: _byId,
+      whereArgs: [id],
+    );
+    return rows.isEmpty ? null : RejectedOrderModel.fromRow(rows.first);
   }
 }

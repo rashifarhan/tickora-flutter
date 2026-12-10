@@ -3,6 +3,7 @@ import 'package:tickora/core/constants/trading_constants.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
+import 'package:tickora/features/trading/domain/entities/rejection_reason.dart';
 import 'package:tickora/features/trading/domain/order_failure.dart';
 
 import '../helpers/ledger_harness.dart';
@@ -62,16 +63,16 @@ void main() {
       h.market.setPrice('LT', const Money(2500000));
       await h.buyAt('ITC', 1, const Money(1)); // balance now 1 paisa short
 
-      final failure = expectErr(await h.buy('LT', 4));
+      final reason = expectRejected(await h.buy('LT', 4));
 
       expect(
-        failure,
-        InsufficientFunds(
+        reason,
+        NotEnoughFunds(
           required: kStartingWallet,
           available: Money(kStartingWallet.paise - 1),
         ),
       );
-      expect((failure as InsufficientFunds).shortfall, const Money(1));
+      expect((reason as NotEnoughFunds).shortfall, const Money(1));
       expect(await h.holdingOf('LT'), isNull);
       expect(await h.orders(), hasLength(1));
     });
@@ -132,8 +133,8 @@ void main() {
       final balanceBefore = await h.balance();
 
       expect(
-        expectErr(await h.sell('ITC', 3)),
-        const InsufficientShares(requested: 3, held: 2),
+        expectRejected(await h.sell('ITC', 3)),
+        const NotEnoughShares(held: 2),
       );
       expect((await h.holdingOf('ITC'))?.quantity, 2);
       expect(await h.balance(), balanceBefore);
@@ -142,8 +143,8 @@ void main() {
 
     test('sell with no holding is rejected with held 0', () async {
       expect(
-        expectErr(await h.sell('HDFCBANK', 1)),
-        const InsufficientShares(requested: 1, held: 0),
+        expectRejected(await h.sell('HDFCBANK', 1)),
+        const NotEnoughShares(held: 0),
       );
       expect(await h.orders(), isEmpty);
       expect(await h.balance(), kStartingWallet);

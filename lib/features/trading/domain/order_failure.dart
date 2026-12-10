@@ -1,5 +1,6 @@
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/result/failure.dart';
+import 'package:tickora/features/trading/domain/entities/rejected_order.dart';
 
 /// Why an order was not executed. Presentation switches over this family
 /// exhaustively and builds actionable copy from the carried values.
@@ -76,4 +77,15 @@ final class OrderNotSaved extends OrderFailure {
 
   @override
   List<Object> get props => [cause];
+}
+
+/// The ledger refused the order and recorded the attempt, so it appears in
+/// the order history. Nothing else changed.
+final class OrderRejected extends OrderFailure {
+  const OrderRejected(this.order);
+
+  final RejectedOrder order;
+
+  @override
+  List<Object> get props => [order];
 }

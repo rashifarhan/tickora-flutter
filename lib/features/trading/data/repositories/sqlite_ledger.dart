@@ -10,12 +10,15 @@ import 'package:tickora/core/market/market_repository.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/result/failure.dart';
 import 'package:tickora/core/result/result.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/orders/domain/repositories/order_history_repository.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/portfolio/domain/repositories/holdings_repository.dart';
 import 'package:tickora/features/trading/data/datasources/async_mutex.dart';
 import 'package:tickora/features/trading/data/datasources/ledger_dao.dart';
 import 'package:tickora/features/trading/domain/entities/order_request.dart';
+import 'package:tickora/features/trading/domain/entities/rejected_order.dart';
+import 'package:tickora/features/trading/domain/entities/rejection_reason.dart';
 import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 import 'package:tickora/features/trading/domain/order_failure.dart';
 import 'package:tickora/features/trading/domain/repositories/trading_repository.dart';
@@ -62,12 +65,59 @@ final class SqliteLedger
     if (quote == null) {
       return Future.value(Err(UnknownSymbol(request.symbol)));
     }
-    if (!snapshot.isLive) return Future.value(const Err(MarketPaused()));
+    final executedAt = _clock.now().toUtc();
+    if (!snapshot.isLive) {
+      return _orderLock.run(
+        () => _recordOnly(request, const MarketWasPaused(), executedAt),
+      );
+    }
 
     final price = quote.ltp;
-    final executedAt = _clock.now().toUtc();
     return _orderLock.run(() => _execute(request, price, executedAt));
   }
+
+  /// Records a rejection decided before any ledger read (a paused market).
+  Future<Result<TradeOrder>> _recordOnly(
+    OrderRequest request,
+    RejectionReason reason,
+    DateTime rejectedAt,
+  ) async {
+    try {
+      final rejected = _rejection(request, null, reason, rejectedAt);
+      await _db.transaction((txn) => _dao.insertRejected(txn, rejected));
+      _publishCommit();
+      return Err(OrderRejected(rejected));
+    } on Object catch (error, stackTrace) {
+      return _notSaved(error, stackTrace);
+    }
+  }
+
+  RejectedOrder _rejection(
+    OrderRequest request,
+    Money? price,
+    RejectionReason reason,
+    DateTime rejectedAt,
+  ) => RejectedOrder(
+    id: _newId(),
+    clientOrderId: request.clientOrderId,
+    symbol: request.symbol,
+    side: request.side,
+    quantity: request.quantity,
+    price: price,
+    reason: reason,
+    rejectedAt: rejectedAt,
+  );
+
+  /// The rules failures worth recording; guards and storage errors are not.
+  static RejectionReason? _recordableReason(Failure failure) =>
+      switch (failure) {
+        InsufficientFunds(:final required, :final available) => NotEnoughFunds(
+          required: required,
+          available: available,
+        ),
+        InsufficientShares(:final held) => NotEnoughShares(held: held),
+        _ => null,
+      };
 
   Future<Result<TradeOrder>> _execute(
     OrderRequest request,
@@ -78,8 +128,9 @@ final class SqliteLedger
       final result = await _db.transaction(
         (txn) => _executeIn(txn, request, price, executedAt),
       );
-      // A rejected order wrote nothing, so only a success is announced.
-      if (result is Ok<TradeOrder>) _publishCommit();
+      // A plain rejection wrote nothing; an execution or a recorded
+      // rejection changed what watchers report.
+      if (result case Ok() || Err(failure: OrderRejected())) _publishCommit();
       return result;
     } on DatabaseException catch (error, stackTrace) {
       // The pre-check inside the transaction normally catches this; the
@@ -93,8 +144,9 @@ final class SqliteLedger
     }
   }
 
-  /// Runs inside the transaction. Rejections return before any write, so
-  /// they leave nothing to roll back; any exception rolls everything back.
+  /// Runs inside the transaction. A rules rejection writes only its
+  /// `rejected_order` row; other rejections write nothing. Any exception
+  /// rolls everything back.
   Future<Result<TradeOrder>> _executeIn(
     Transaction txn,
     OrderRequest request,
@@ -118,7 +170,11 @@ final class SqliteLedger
     );
     switch (outcome) {
       case Err(:final failure):
-        return Err(failure);
+        final reason = _recordableReason(failure);
+        if (reason == null) return Err(failure);
+        final rejected = _rejection(request, price, reason, executedAt);
+        await _dao.insertRejected(txn, rejected);
+        return Err(OrderRejected(rejected));
       case Ok(value: final change):
         final order = TradeOrder(
           id: _newId(),
@@ -178,6 +234,47 @@ final class SqliteLedger
       Ok() => Err(NotFoundFailure(id)),
       Err(:final failure) => Err(failure),
     };
+  }
+
+  @override
+  Stream<Result<List<OrderHistoryEntry>>> watchHistory() =>
+      _watch(() => _read(_readHistory));
+
+  @override
+  Future<Result<OrderHistoryEntry>> entryById(String id) async {
+    final result = await _read(() async {
+      final order = await _dao.readOrder(_db, id);
+      if (order != null) return ExecutedEntry(order);
+      final rejected = await _dao.readRejectedOrder(_db, id);
+      return rejected == null ? null : RejectedEntry(rejected);
+    });
+    return switch (result) {
+      Ok(value: final OrderHistoryEntry entry) => Ok(entry),
+      Ok() => Err(NotFoundFailure(id)),
+      Err(:final failure) => Err(failure),
+    };
+  }
+
+  /// Both tables, each already newest first, merged newest first. On the
+  /// same instant the executed order is listed first.
+  Future<List<OrderHistoryEntry>> _readHistory() async {
+    final executed = await _dao.readOrders(_db);
+    final rejected = await _dao.readRejected(_db);
+    final entries = <OrderHistoryEntry>[];
+    var e = 0;
+    var r = 0;
+    while (e < executed.length || r < rejected.length) {
+      final takeExecuted =
+          r == rejected.length ||
+          (e < executed.length &&
+              !executed[e].executedAt.isBefore(rejected[r].rejectedAt));
+      entries.add(
+        takeExecuted
+            ? ExecutedEntry(executed[e++])
+            : RejectedEntry(rejected[r++]),
+      );
+    }
+    return List.unmodifiable(entries);
   }
 
   /// Emits a fresh read on listen and after every commit.

@@ -19,6 +19,10 @@ New state is published only after commit. Never navigate to confirmation unless 
      `qty -= q`, `costBasis -= removedCost`; delete the row when qty hits 0;
    - insert `trade_order` with `client_order_id` (UNIQUE), side, qty, price, value, realized P&L (sell), UTC ms.
 4. Commit → emit updated wallet/holdings/orders streams → return `Ok(order)`.
+   A rules rejection the user can act on (not enough funds or shares, market paused) writes only a
+   `rejected_order` row (schema v2) in the same transaction, then returns `Err(OrderRejected(rejected))`
+   so the ticket can open the "Order not placed" result by id. Guards (invalid quantity, unknown symbol,
+   duplicate) and storage errors record nothing and stay inline on the ticket.
 5. Any exception → rollback → `Err(StorageFailure | DuplicateOrder | …)`. Log it; never rethrow to UI.
 
 ## Ticket BLoC

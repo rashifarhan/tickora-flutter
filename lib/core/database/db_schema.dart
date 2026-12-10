@@ -8,7 +8,7 @@
 /// INTEGER column in SQLite still stores 1.5 as a REAL (and 'abc' as TEXT),
 /// so without that check a fractional paisa or share could be persisted.
 abstract final class DbSchema {
-  static const int version = 1;
+  static const int version = 2;
   static const String fileName = 'tickora.db';
 
   static const String stockTable = 'stock';
@@ -17,6 +17,7 @@ abstract final class DbSchema {
   static const String holdingTable = 'holding';
   static const String tradeOrderTable = 'trade_order';
   static const String walletTable = 'wallet';
+  static const String rejectedOrderTable = 'rejected_order';
 
   static const String colSymbol = 'symbol';
   static const String colCompanyName = 'company_name';
@@ -34,6 +35,16 @@ abstract final class DbSchema {
   static const String colRealizedPnlPaise = 'realized_pnl_paise';
   static const String colExecutedAt = 'executed_at';
   static const String colBalancePaise = 'balance_paise';
+  static const String colReason = 'reason';
+  static const String colRequiredPaise = 'required_paise';
+  static const String colAvailablePaise = 'available_paise';
+  static const String colHeldQuantity = 'held_quantity';
+  static const String colRejectedAt = 'rejected_at';
+
+  /// `reason` values; they match the CHECK constraint below.
+  static const String reasonNotEnoughFunds = 'NOT_ENOUGH_FUNDS';
+  static const String reasonNotEnoughShares = 'NOT_ENOUGH_SHARES';
+  static const String reasonMarketPaused = 'MARKET_PAUSED';
 
   /// The wallet is a single row; this is its fixed primary key.
   static const int walletRowId = 1;
@@ -94,5 +105,37 @@ CREATE TABLE $walletTable (
   $colBalancePaise INTEGER NOT NULL
     CHECK (typeof($colBalancePaise) = 'integer' AND $colBalancePaise >= 0)
 )''',
+  ];
+
+  /// Version 2: rejected attempts, kept apart from `trade_order` so the
+  /// executed-order constraints, holdings and P&L never see them.
+  /// `client_order_id` is not unique: the same ticket may be refused twice.
+  static const List<String> createV2 = [
+    '''
+CREATE TABLE $rejectedOrderTable (
+  $colId TEXT PRIMARY KEY NOT NULL,
+  $colClientOrderId TEXT NOT NULL,
+  $colSymbol TEXT NOT NULL REFERENCES $stockTable($colSymbol),
+  $colSide TEXT NOT NULL CHECK ($colSide IN ('BUY', 'SELL')),
+  $colQuantity INTEGER NOT NULL
+    CHECK (typeof($colQuantity) = 'integer' AND $colQuantity > 0),
+  $colPricePaise INTEGER
+    CHECK ($colPricePaise IS NULL
+      OR (typeof($colPricePaise) = 'integer' AND $colPricePaise > 0)),
+  $colReason TEXT NOT NULL CHECK ($colReason IN
+    ('$reasonNotEnoughFunds', '$reasonNotEnoughShares', '$reasonMarketPaused')),
+  $colRequiredPaise INTEGER,
+  $colAvailablePaise INTEGER,
+  $colHeldQuantity INTEGER,
+  $colRejectedAt INTEGER NOT NULL,
+  CHECK ($colReason <> '$reasonNotEnoughFunds'
+    OR (typeof($colRequiredPaise) = 'integer'
+      AND typeof($colAvailablePaise) = 'integer')),
+  CHECK ($colReason <> '$reasonNotEnoughShares'
+    OR typeof($colHeldQuantity) = 'integer')
+)''',
+    '''
+CREATE INDEX idx_rejected_order_rejected_at
+  ON $rejectedOrderTable ($colRejectedAt DESC)''',
   ];
 }

@@ -259,5 +259,44 @@ void main() {
       final rows = await reopened.db.query(DbSchema.walletTable);
       expect(rows.single[DbSchema.colBalancePaise], 123);
     });
+
+    test('upgrading a version 1 database keeps its orders and adds '
+        'rejected_order', () async {
+      final path = '${tempDir.path}/${DbSchema.fileName}';
+      sqfliteFfiInit();
+      final v1 = await databaseFactoryFfi.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 1,
+          onCreate: (db, _) async {
+            for (final statement in DbSchema.createV1) {
+              await db.execute(statement);
+            }
+          },
+        ),
+      );
+      await v1.insert(DbSchema.stockTable, {
+        DbSchema.colSymbol: 'TCS',
+        DbSchema.colCompanyName: 'Tata Consultancy Services',
+      });
+      await v1.insert(DbSchema.tradeOrderTable, {
+        DbSchema.colId: 'o1',
+        DbSchema.colClientOrderId: 'c1',
+        DbSchema.colSymbol: 'TCS',
+        DbSchema.colSide: 'BUY',
+        DbSchema.colQuantity: 1,
+        DbSchema.colPricePaise: 100,
+        DbSchema.colValuePaise: 100,
+        DbSchema.colExecutedAt: 0,
+      });
+      await v1.close();
+
+      final upgraded = await openTestDatabase(path: path);
+      addTearDown(upgraded.close);
+
+      expect(await upgraded.db.getVersion(), DbSchema.version);
+      expect(await upgraded.db.query(DbSchema.tradeOrderTable), hasLength(1));
+      expect(await upgraded.db.query(DbSchema.rejectedOrderTable), isEmpty);
+    });
   });
 }

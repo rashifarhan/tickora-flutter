@@ -8,6 +8,7 @@ import 'package:tickora/core/result/result.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/trading/domain/entities/order_request.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
+import 'package:tickora/features/trading/domain/entities/rejection_reason.dart';
 import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 import 'package:tickora/features/trading/domain/order_failure.dart';
 
@@ -114,11 +115,8 @@ BEGIN SELECT RAISE(ABORT, 'injected fault'); END''');
 
     expect(results[0], isA<Ok<TradeOrder>>());
     expect(
-      expectErr(results[1]),
-      const InsufficientFunds(
-        required: Money(6000000),
-        available: Money(4000000),
-      ),
+      expectRejected(results[1]),
+      const NotEnoughFunds(required: Money(6000000), available: Money(4000000)),
     );
     expect(await h.balance(), const Money(4000000));
     expect((await h.holdingOf('LT'))?.quantity, 1);
@@ -153,7 +151,7 @@ BEGIN SELECT RAISE(ABORT, 'injected fault'); END''');
   test('a paused market rejects the order and changes nothing', () async {
     h.market.pause();
 
-    expect(expectErr(await h.buy('TCS', 1)), const MarketPaused());
+    expect(expectRejected(await h.buy('TCS', 1)), const MarketWasPaused());
     expect(await h.orders(), isEmpty);
     expect(await h.balance(), kStartingWallet);
   });

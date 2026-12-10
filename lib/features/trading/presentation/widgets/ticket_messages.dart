@@ -1,6 +1,7 @@
 import 'package:tickora/core/money/money_format.dart';
 import 'package:tickora/core/result/failure.dart';
 import 'package:tickora/core/strings/trading_strings.dart';
+import 'package:tickora/features/trading/domain/entities/rejection_reason.dart';
 import 'package:tickora/features/trading/domain/order_failure.dart';
 import 'package:tickora/features/trading/presentation/bloc/ticket_validation.dart';
 
@@ -59,6 +60,17 @@ abstract final class TicketMessages {
       MarketPaused() => TradingStrings.marketPaused,
       DuplicateOrder() => TradingStrings.rejectedDuplicate,
       OrderNotSaved() => TradingStrings.rejectedNotSaved,
+      OrderRejected(:final order) => switch (order.reason) {
+        NotEnoughFunds(:final required, :final available, :final shortfall) =>
+          TradingStrings.insufficientFunds(
+            need: MoneyFormat.rupees(required),
+            have: MoneyFormat.rupees(available),
+            shortfall: MoneyFormat.rupees(shortfall),
+          ),
+        NotEnoughShares(held: 0) => TradingStrings.noHoldingToSell(symbol),
+        NotEnoughShares(:final held) => TradingStrings.insufficientShares(held),
+        MarketWasPaused() => TradingStrings.marketPaused,
+      },
     },
     _ => TradingStrings.rejectedNotSaved,
   };

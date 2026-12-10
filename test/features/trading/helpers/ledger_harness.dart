@@ -5,11 +5,14 @@ import 'package:tickora/core/database/app_database.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/core/result/failure.dart';
 import 'package:tickora/core/result/result.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/trading/data/repositories/sqlite_ledger.dart';
 import 'package:tickora/features/trading/domain/entities/order_request.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
+import 'package:tickora/features/trading/domain/entities/rejection_reason.dart';
 import 'package:tickora/features/trading/domain/entities/trade_order.dart';
+import 'package:tickora/features/trading/domain/order_failure.dart';
 
 import '../../../helpers/fake_clock.dart';
 import '../../../helpers/fake_market_repository.dart';
@@ -88,6 +91,9 @@ final class LedgerHarness {
 
   Future<List<TradeOrder>> orders() =>
       ledger.watchOrders().first.then(expectOk);
+
+  Future<List<OrderHistoryEntry>> history() =>
+      ledger.watchHistory().first.then(expectOk);
 }
 
 /// Records what a watch stream emits and lets a test wait for a number of
@@ -135,3 +141,10 @@ Failure expectErr<T>(Result<T> result) => switch (result) {
   Ok(:final value) => fail('Expected Err, got $value'),
   Err(:final failure) => failure,
 };
+
+/// The reason of a recorded rejection; fails for any other result.
+RejectionReason expectRejected<T>(Result<T> result) =>
+    switch (expectErr(result)) {
+      OrderRejected(:final order) => order.reason,
+      final other => fail('Expected OrderRejected, got $other'),
+    };
