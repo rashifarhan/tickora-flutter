@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ledger green behind the adaptive launcher icon. -->
+    <color name="ic_launcher_background">#0F5C4C</color>
+    <!-- Ledger dark background, so launch matches the dark default theme. -->
+    <color name="launch_background">#171512</color>
+</resources>
