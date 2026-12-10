@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:tickora/core/result/failure.dart';
-import 'package:tickora/features/trading/domain/entities/trade_order.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 
 /// What the recent-orders section on Home shows.
 sealed class RecentOrdersState extends Equatable {
@@ -31,12 +31,12 @@ final class RecentOrdersEmpty extends RecentOrdersState {
   List<Object> get props => const [];
 }
 
-/// The newest executed orders, newest first.
+/// The newest history entries (executed or rejected), newest first.
 final class RecentOrdersReady extends RecentOrdersState {
-  RecentOrdersReady(List<TradeOrder> orders)
+  RecentOrdersReady(List<OrderHistoryEntry> orders)
     : orders = List.unmodifiable(orders);
 
-  final List<TradeOrder> orders;
+  final List<OrderHistoryEntry> orders;
 
   @override
   List<Object> get props => [orders];

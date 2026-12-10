@@ -6,8 +6,8 @@ import 'package:tickora/core/result/result.dart';
 import 'package:tickora/features/orders/domain/repositories/order_history_repository.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/order_confirmation_state.dart';
 
-/// Reads one executed order by id. The route carries only the id, so the
-/// screen always shows what the ledger committed.
+/// Reads one order result (executed or rejected) by id. The route carries
+/// only the id, so the screen always shows what the ledger recorded.
 class OrderConfirmationCubit extends Cubit<OrderConfirmationState> {
   OrderConfirmationCubit({required this._orderId, required this._repository})
     : super(const OrderConfirmationLoading()) {
@@ -22,7 +22,7 @@ class OrderConfirmationCubit extends Cubit<OrderConfirmationState> {
     if (state is! OrderConfirmationLoading) {
       emit(const OrderConfirmationLoading());
     }
-    final result = await _repository.orderById(_orderId);
+    final result = await _repository.entryById(_orderId);
     if (isClosed) return;
     emit(switch (result) {
       Ok(:final value) => OrderConfirmationLoaded(value),

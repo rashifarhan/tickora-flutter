@@ -9,6 +9,7 @@ import 'package:tickora/app/router/app_router.dart';
 import 'package:tickora/core/money/money.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/portfolio/domain/usecases/value_portfolio.dart';
+import 'package:tickora/features/portfolio/presentation/bloc/held_shares_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/holdings_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/order_confirmation_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/orders_cubit.dart';
@@ -74,7 +75,7 @@ final class PortfolioHarness {
         ],
         child: PortfolioScreen(showOrders: showOrders),
       ),
-      confirmation: (orderId) => MultiBlocProvider(
+      confirmation: (orderId, {required placed}) => MultiBlocProvider(
         providers: [
           BlocProvider(
             create: (_) => OrderConfirmationCubit(
@@ -83,8 +84,9 @@ final class PortfolioHarness {
             ),
           ),
           BlocProvider(create: (_) => VirtualFundsCubit(walletRepository)),
+          BlocProvider(create: (_) => HeldSharesCubit(holdingsRepository)),
         ],
-        child: OrderConfirmationScreen(orderId: orderId),
+        child: OrderConfirmationScreen(orderId: orderId, placed: placed),
       ),
     );
   }

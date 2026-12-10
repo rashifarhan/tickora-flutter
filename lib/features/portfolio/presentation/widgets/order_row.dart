@@ -6,22 +6,26 @@ import 'package:tickora/core/strings/portfolio_strings.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/app_typography.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/order_side_label.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/order_status_pill.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/order_time_format.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/pnl_text.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/rejection_copy.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/split_line.dart';
-import 'package:tickora/features/portfolio/presentation/widgets/status_pill.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/symbol_label.dart';
+import 'package:tickora/features/trading/domain/entities/rejected_order.dart';
 import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
-/// One executed order as a card: symbol with a Buy/Sell pill, an Executed
-/// pill, then quantity, price, total, realised P&L for sells, and the time
-/// (the day is in the heading above). Tapping opens its confirmation, which
-/// the chevron promises.
+/// One history entry as a card: symbol with a Buy/Sell pill and the status
+/// pill (Executed or Rejected), then the figures and the time (the day is in
+/// the heading above). An executed order shows quantity, price, total and
+/// realised P&L for sells; a rejected one shows the shares tried and why.
+/// Tapping opens its result, which the chevron promises.
 class OrderRow extends StatelessWidget {
-  const OrderRow({required this.order, super.key});
+  const OrderRow({required this.entry, super.key});
 
-  final TradeOrder order;
+  final OrderHistoryEntry entry;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,7 @@ class OrderRow extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(AppRoutes.confirmationFor(order.id)),
+        onTap: () => context.push(AppRoutes.confirmationFor(entry.id)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.sm),
           child: Column(
@@ -37,26 +41,25 @@ class OrderRow extends StatelessWidget {
             children: [
               SplitLine(
                 start: SymbolLabel(
-                  symbol: order.symbol,
-                  trailing: OrderSideLabel(side: order.side),
+                  symbol: entry.symbol,
+                  trailing: OrderSideLabel(side: entry.side),
                 ),
                 end: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    StatusPill(
-                      label: PortfolioStrings.statusExecuted,
-                      fill: trading.segmentFill,
-                      ink: trading.secondaryText,
-                    ),
+                    OrderStatusPill(executed: entry is ExecutedEntry),
                     Icon(Icons.chevron_right, color: trading.muted),
                   ],
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
-              _OrderFigures(order: order),
+              switch (entry) {
+                ExecutedEntry(:final order) => _OrderFigures(order: order),
+                RejectedEntry(:final order) => _RejectedFigures(order: order),
+              },
               const SizedBox(height: AppSpacing.xxs),
               Text(
-                formatOrderClockTime(order.executedAt),
+                formatOrderClockTime(entry.at),
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: trading.muted),
               ),
@@ -105,6 +108,27 @@ class _OrderFigures extends StatelessWidget {
       ],
     );
   }
+}
+
+class _RejectedFigures extends StatelessWidget {
+  const _RejectedFigures({required this.order});
+
+  final RejectedOrder order;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _InlineFigure.text(
+        label: PortfolioStrings.quantityShort,
+        value: PortfolioStrings.shareCount(order.quantity),
+      ),
+      _InlineFigure.text(
+        label: PortfolioStrings.reason,
+        value: RejectionCopy.short(order.reason),
+      ),
+    ],
+  );
 }
 
 /// `Label: value` on one line, wrapping the value under the label when

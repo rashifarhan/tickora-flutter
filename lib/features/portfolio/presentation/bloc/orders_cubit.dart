@@ -5,13 +5,13 @@ import 'package:tickora/core/clock/clock.dart';
 import 'package:tickora/core/logging/app_logger.dart';
 import 'package:tickora/core/result/failure.dart';
 import 'package:tickora/core/result/result.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/orders/domain/repositories/order_history_repository.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_filter.dart';
 import 'package:tickora/features/portfolio/domain/usecases/group_orders_by_day.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/orders_state.dart';
-import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
-/// Follows the order history (newest first, as the ledger publishes it),
+/// Follows the order history, executed and rejected entries newest first,
 /// applies the side filter and splits the result by day.
 ///
 /// "Today" and "Yesterday" are decided from [Clock] when the history or the
@@ -28,12 +28,12 @@ class OrdersCubit extends Cubit<OrdersState> {
   final OrderHistoryRepository _repository;
   final Clock _clock;
   final GroupOrdersByDay _groupByDay;
-  StreamSubscription<Result<List<TradeOrder>>>? _subscription;
+  StreamSubscription<Result<List<OrderHistoryEntry>>>? _subscription;
 
   OrderFilter _filter = OrderFilter.all;
 
   /// Null until the ledger has answered, and after it failed.
-  List<TradeOrder>? _orders;
+  List<OrderHistoryEntry>? _orders;
 
   void filterChanged(OrderFilter filter) {
     if (filter == _filter) return;
@@ -50,13 +50,13 @@ class OrdersCubit extends Cubit<OrdersState> {
   }
 
   void _watchOrders() {
-    _subscription = _repository.watchOrders().listen(
+    _subscription = _repository.watchHistory().listen(
       _onOrders,
       onError: _onStreamError,
     );
   }
 
-  void _onOrders(Result<List<TradeOrder>> result) {
+  void _onOrders(Result<List<OrderHistoryEntry>> result) {
     switch (result) {
       case Ok(:final value):
         _orders = value;

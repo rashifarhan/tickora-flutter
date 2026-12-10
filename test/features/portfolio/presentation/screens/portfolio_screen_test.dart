@@ -6,10 +6,12 @@ import 'package:tickora/core/money/money_format.dart';
 import 'package:tickora/core/result/failure.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/strings/portfolio_strings.dart';
+import 'package:tickora/core/theme/trading_theme.dart';
 import 'package:tickora/features/portfolio/domain/entities/holding.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/holding_row.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/holding_row_content.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/order_row.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/order_status_pill.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/order_time_format.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
 
@@ -340,6 +342,52 @@ void main() {
       expect(find.text(PortfolioStrings.ordersFooterNote), findsOneWidget);
     });
 
+    testWidgets('the Executed pill is accent green with a tick', (
+      tester,
+    ) async {
+      final harness = PortfolioHarness(orders: [buildOrder(id: 'o1')]);
+      await harness.pump(tester, AppRoutes.portfolioOrders);
+      final trading = Theme.of(tester.element(find.byKey(const ValueKey('o1'))))
+          .extension<TradingTheme>()!;
+
+      final pill = find.byType(OrderStatusPill);
+      final label = tester.widget<Text>(
+        find.descendant(
+          of: pill,
+          matching: find.text(PortfolioStrings.statusExecuted),
+        ),
+      );
+      expect(label.style?.color, trading.accent);
+      expect(
+        find.descendant(
+          of: pill,
+          matching: find.byIcon(Icons.check_circle_outline),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a rejected attempt shows Rejected, the shares and why, and '
+        'follows the side filter', (tester) async {
+      final harness = PortfolioHarness(orders: [buildOrder(id: 'o1')]);
+      harness.historyRepository.rejected = [
+        buildRejected(id: 'r1', side: OrderSide.sell, quantity: 5),
+      ];
+      await harness.pump(tester, AppRoutes.portfolioOrders);
+      final card = find.byKey(const ValueKey('r1'));
+      Finder inCard(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+
+      expect(inCard(PortfolioStrings.statusRejected), findsOneWidget);
+      expect(inCard(PortfolioStrings.shareCount(5)), findsOneWidget);
+      expect(inCard(PortfolioStrings.notEnoughFundsShort), findsOneWidget);
+
+      await tester.tap(_chip(PortfolioStrings.filterBuy));
+      await tester.pumpAndSettle();
+      expect(card, findsNothing);
+      expect(find.byKey(const ValueKey('o1')), findsOneWidget);
+    });
+
     testWidgets('a filter with no match says so', (tester) async {
       final harness = PortfolioHarness(orders: [buildOrder(id: 'o1')]);
       await harness.pump(tester, AppRoutes.portfolioOrders);
@@ -366,7 +414,7 @@ void main() {
 
       expect(harness.location, AppRoutes.confirmationFor('o1'));
       expect(
-        find.text(PortfolioStrings.boughtHeadline(1, 'TCS')),
+        find.text(PortfolioStrings.boughtSentence(1, 'TCS')),
         findsOneWidget,
       );
     });

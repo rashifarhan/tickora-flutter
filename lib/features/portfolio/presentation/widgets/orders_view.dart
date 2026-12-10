@@ -114,7 +114,7 @@ class _DaySliver extends StatelessWidget {
         itemCount: group.orders.length,
         itemBuilder: (context, index) => OrderRow(
           key: ValueKey(group.orders[index].id),
-          order: group.orders[index],
+          entry: group.orders[index],
         ),
         separatorBuilder: (context, index) =>
             const SizedBox(height: AppSpacing.xs),

@@ -38,7 +38,7 @@ final class AppPages {
   /// ticket on the Sell side.
   final Widget Function(String symbol, {required bool sell}) trade;
 
-  final Widget Function(String orderId) confirmation;
+  final Widget Function(String orderId, {required bool placed}) confirmation;
   final Widget Function() settings;
 
   static Widget _home() => const PlaceholderPage(title: AppStrings.homeTitle);
@@ -56,7 +56,7 @@ final class AppPages {
   static Widget _trade(String symbol, {required bool sell}) =>
       PlaceholderPage(title: symbol);
 
-  static Widget _confirmation(String orderId) =>
+  static Widget _confirmation(String orderId, {required bool placed}) =>
       const PlaceholderPage(title: AppStrings.orderConfirmationTitle);
 
   static Widget _settings() =>

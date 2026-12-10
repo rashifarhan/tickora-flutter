@@ -34,6 +34,12 @@ abstract final class AppRoutes {
       '/trade/${Uri.encodeComponent(symbol)}'
       '${sell ? '?$sideParam=$sellValue' : ''}';
 
-  static String confirmationFor(String orderId) =>
-      '/confirmation/${Uri.encodeComponent(orderId)}';
+  /// Query parameter on [confirmation] marking a result shown right after
+  /// the order, rather than opened later from the history.
+  static const String placedParam = 'placed';
+  static const String placedValue = '1';
+
+  static String confirmationFor(String orderId, {bool placed = false}) =>
+      '/confirmation/${Uri.encodeComponent(orderId)}'
+      '${placed ? '?$placedParam=$placedValue' : ''}';
 }

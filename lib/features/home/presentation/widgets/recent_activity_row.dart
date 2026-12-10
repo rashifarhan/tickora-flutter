@@ -7,20 +7,21 @@ import 'package:tickora/core/strings/home_strings.dart';
 import 'package:tickora/core/theme/app_radii.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/trading/domain/entities/order_side.dart';
-import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
-/// One executed order: a tinted side icon, the stock and what happened
-/// ("Bought 2 shares"), the order amount and when it ran. Tapping opens its
-/// confirmation, as the Orders list does.
+/// One history entry: a tinted side icon, the stock and what happened
+/// ("Bought 2 shares"), then the order amount, or a Rejected pill for an
+/// attempt that was not placed, and when it happened. Tapping opens its
+/// result, as the Orders list does.
 ///
 /// Everything after the icon is one text column. Each line puts its second
 /// item at the end when it fits and under the first otherwise, so wrapped
 /// text always lines up with the symbol instead of drifting under the icon.
 class RecentActivityRow extends StatelessWidget {
-  const RecentActivityRow({required this.order, super.key});
+  const RecentActivityRow({required this.entry, super.key});
 
-  final TradeOrder order;
+  final OrderHistoryEntry entry;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class RecentActivityRow extends StatelessWidget {
       color: context.tradingTheme.muted,
     );
     return InkWell(
-      onTap: () => context.push(AppRoutes.confirmationFor(order.id)),
+      onTap: () => context.push(AppRoutes.confirmationFor(entry.id)),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
@@ -38,29 +39,38 @@ class RecentActivityRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _SideIcon(side: order.side),
+            _SideIcon(side: entry.side),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _SplitLine(
-                    start: Text(order.symbol, style: textTheme.titleSmall),
-                    end: Text(
-                      MoneyFormat.rupees(order.value),
-                      style: textTheme.titleSmall,
-                    ),
+                    start: Text(entry.symbol, style: textTheme.titleSmall),
+                    end: switch (entry) {
+                      ExecutedEntry(:final order) => Text(
+                        MoneyFormat.rupees(order.value),
+                        style: textTheme.titleSmall,
+                      ),
+                      RejectedEntry() => const _RejectedLabel(),
+                    },
                   ),
                   _SplitLine(
-                    start: Text(switch (order.side) {
-                      OrderSide.buy => HomeStrings.bought(order.quantity),
-                      OrderSide.sell => HomeStrings.sold(order.quantity),
+                    start: Text(switch ((entry, entry.side)) {
+                      (ExecutedEntry(), OrderSide.buy) => HomeStrings.bought(
+                        entry.quantity,
+                      ),
+                      (ExecutedEntry(), OrderSide.sell) => HomeStrings.sold(
+                        entry.quantity,
+                      ),
+                      (RejectedEntry(), OrderSide.buy) =>
+                        HomeStrings.triedToBuy(entry.quantity),
+                      (RejectedEntry(), OrderSide.sell) =>
+                        HomeStrings.triedToSell(entry.quantity),
                     }, style: muted),
                     end: Text(
-                      // Executed times are UTC; show them in local time.
-                      DateFormat.yMMMd().add_jm().format(
-                        order.executedAt.toLocal(),
-                      ),
+                      // Stored times are UTC; show them in local time.
+                      DateFormat.yMMMd().add_jm().format(entry.at.toLocal()),
                       style: muted,
                     ),
                   ),
@@ -113,6 +123,27 @@ class _SideIcon extends StatelessWidget {
           OrderSide.sell => Icons.sell_outlined,
         }, color: trading.accent),
       ),
+    );
+  }
+}
+
+/// "Rejected" in the loss red with a cross, so it reads without colour too.
+class _RejectedLabel extends StatelessWidget {
+  const _RejectedLabel();
+
+  @override
+  Widget build(BuildContext context) {
+    final loss = context.tradingTheme.loss;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.cancel_outlined, size: AppSpacing.md, color: loss),
+        const SizedBox(width: AppSpacing.xxs),
+        Text(
+          HomeStrings.rejected,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(color: loss),
+        ),
+      ],
     );
   }
 }

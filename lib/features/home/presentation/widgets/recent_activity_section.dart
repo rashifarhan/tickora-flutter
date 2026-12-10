@@ -52,7 +52,7 @@ class RecentActivitySection extends StatelessWidget {
                   indent: AppSpacing.md,
                   endIndent: AppSpacing.md,
                 ),
-              RecentActivityRow(key: ValueKey(order.id), order: order),
+              RecentActivityRow(key: ValueKey(order.id), entry: order),
             ],
           ],
         ),

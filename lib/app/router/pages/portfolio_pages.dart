@@ -6,6 +6,7 @@ import 'package:tickora/core/market/market_repository.dart';
 import 'package:tickora/features/orders/domain/repositories/order_history_repository.dart';
 import 'package:tickora/features/portfolio/domain/repositories/holdings_repository.dart';
 import 'package:tickora/features/portfolio/domain/usecases/value_portfolio.dart';
+import 'package:tickora/features/portfolio/presentation/bloc/held_shares_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/holdings_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/order_confirmation_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/orders_cubit.dart';
@@ -39,7 +40,10 @@ Widget portfolioPage({required bool showOrders}) => MultiBlocProvider(
   child: PortfolioScreen(showOrders: showOrders),
 );
 
-Widget confirmationPage(String orderId) => MultiBlocProvider(
+Widget confirmationPage(
+  String orderId, {
+  bool placed = false,
+}) => MultiBlocProvider(
   providers: [
     BlocProvider(
       create: (_) => OrderConfirmationCubit(
@@ -48,6 +52,7 @@ Widget confirmationPage(String orderId) => MultiBlocProvider(
       ),
     ),
     BlocProvider(create: (_) => VirtualFundsCubit(resolve<WalletRepository>())),
+    BlocProvider(create: (_) => HeldSharesCubit(resolve<HoldingsRepository>())),
   ],
-  child: OrderConfirmationScreen(orderId: orderId),
+  child: OrderConfirmationScreen(orderId: orderId, placed: placed),
 );

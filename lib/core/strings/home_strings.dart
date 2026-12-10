@@ -66,6 +66,12 @@ abstract final class HomeStrings {
       quantity == 1 ? 'Bought 1 share' : 'Bought $quantity shares';
   static String sold(int quantity) =>
       quantity == 1 ? 'Sold 1 share' : 'Sold $quantity shares';
+  static String triedToBuy(int quantity) =>
+      quantity == 1 ? 'Tried to buy 1 share' : 'Tried to buy $quantity shares';
+  static String triedToSell(int quantity) => quantity == 1
+      ? 'Tried to sell 1 share'
+      : 'Tried to sell $quantity shares';
+  static const String rejected = 'Rejected';
   static const String ordersErrorTitle = 'Orders could not be loaded';
   static const String ordersErrorMessage =
       'Your order history has not been changed. Try again.';

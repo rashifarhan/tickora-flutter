@@ -10,6 +10,7 @@ import 'package:tickora/core/strings/trading_strings.dart';
 import 'package:tickora/core/widgets/app_error_view.dart';
 import 'package:tickora/core/widgets/app_loading_view.dart';
 import 'package:tickora/core/widgets/titled_screen.dart';
+import 'package:tickora/features/trading/domain/order_failure.dart';
 import 'package:tickora/features/trading/presentation/bloc/ticket_status.dart';
 import 'package:tickora/features/trading/presentation/bloc/trade_ticket_bloc.dart';
 import 'package:tickora/features/trading/presentation/bloc/trade_ticket_state.dart';
@@ -44,8 +45,18 @@ class TradeScreen extends StatelessWidget {
     switch (state.status) {
       case TicketSucceeded(:final orderId):
         unawaited(HapticFeedback.mediumImpact());
-        // Replace the ticket, so Back cannot resubmit the order.
-        context.go(AppRoutes.confirmationFor(orderId));
+        // Replace the ticket, so Back cannot resubmit the order; Done and
+        // Back then return to where the order was placed from.
+        context.pushReplacement(
+          AppRoutes.confirmationFor(orderId, placed: true),
+        );
+      case TicketRejected(failure: OrderRejected(:final order)):
+        unawaited(HapticFeedback.heavyImpact());
+        // Nothing executed, so the ticket stays underneath with its inputs
+        // for "Change order".
+        unawaited(
+          context.push(AppRoutes.confirmationFor(order.id, placed: true)),
+        );
       case TicketRejected():
         unawaited(HapticFeedback.heavyImpact());
       case TicketEditing() || TicketSubmitting():

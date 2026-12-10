@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tickora/core/result/failure.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/order_confirmation_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/order_confirmation_state.dart';
 
@@ -26,7 +27,7 @@ void main() {
     expect(cubit.state, const OrderConfirmationLoading());
     await _settle();
 
-    expect(cubit.state, OrderConfirmationLoaded(order));
+    expect(cubit.state, OrderConfirmationLoaded(ExecutedEntry(order)));
   });
 
   test('an unknown id is reported as not found', () async {
@@ -45,6 +46,6 @@ void main() {
     history.lookupFailure = null;
     await cubit.load();
 
-    expect(cubit.state, OrderConfirmationLoaded(order));
+    expect(cubit.state, OrderConfirmationLoaded(ExecutedEntry(order)));
   });
 }

@@ -80,7 +80,7 @@ void main() {
     await pumpPage(tester, confirmationPage('o1'));
 
     expect(
-      find.text(PortfolioStrings.boughtHeadline(1, 'TCS')),
+      find.text(PortfolioStrings.boughtSentence(1, 'TCS')),
       findsOneWidget,
     );
   });

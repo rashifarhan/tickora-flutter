@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_day.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_day_group.dart';
 import 'package:tickora/features/portfolio/domain/usecases/group_orders_by_day.dart';
-import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
 import '../../fakes/order_builder.dart';
 
 /// An order executed at a local wall-clock time. Orders store UTC, so
 /// converting here keeps the test independent of the machine's time zone.
-TradeOrder _orderAt(String id, DateTime localTime) =>
-    buildOrder(id: id, executedAt: localTime.toUtc());
+OrderHistoryEntry _orderAt(String id, DateTime localTime) =>
+    ExecutedEntry(buildOrder(id: id, executedAt: localTime.toUtc()));
 
 /// Each group as `day: id, id`, so expectations compare by value.
 List<String> _summary(List<OrderDayGroup> groups) => [
@@ -93,5 +93,19 @@ void main() {
     ], now: DateTime(2026, 12, 9, 12));
 
     expect(_summary(groups), ['today: b', 'earlier: a, c']);
+  });
+
+  test('a rejected attempt is grouped by when it was rejected', () {
+    final groups = groupByDay([
+      _orderAt('bought', DateTime(2026, 12, 9, 18)),
+      RejectedEntry(
+        buildRejected(
+          id: 'refused',
+          rejectedAt: DateTime(2026, 12, 8, 9).toUtc(),
+        ),
+      ),
+    ], now: DateTime(2026, 12, 9, 20));
+
+    expect(_summary(groups), ['today: bought', 'yesterday: refused']);
   });
 }

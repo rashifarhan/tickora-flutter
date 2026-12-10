@@ -6,31 +6,40 @@ import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/widgets/app_empty_state.dart';
 import 'package:tickora/core/widgets/app_error_view.dart';
 import 'package:tickora/core/widgets/app_loading_view.dart';
+import 'package:tickora/core/widgets/max_content_width.dart';
+import 'package:tickora/core/widgets/simulated_label.dart';
 import 'package:tickora/core/widgets/titled_screen.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/order_confirmation_cubit.dart';
 import 'package:tickora/features/portfolio/presentation/bloc/order_confirmation_state.dart';
 import 'package:tickora/features/portfolio/presentation/widgets/confirmation_actions.dart';
-import 'package:tickora/features/portfolio/presentation/widgets/order_confirmation_details.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/order_rejected_view.dart';
+import 'package:tickora/features/portfolio/presentation/widgets/order_success_view.dart';
 
-/// Result of an executed order, read by ID from the order history.
+/// The result of an order, read by id from the ledger: executed or rejected.
 ///
-/// Reached with `go` after a successful order, so there is no Back to the
-/// ticket; the actions lead on to holdings, orders or markets.
+/// Right after the order ([placed]) it is a full-screen result with the
+/// mark and a title; opened from the history it is "Order details" with a
+/// Back button.
 class OrderConfirmationScreen extends StatelessWidget {
-  const OrderConfirmationScreen({required this.orderId, super.key});
+  const OrderConfirmationScreen({
+    required this.orderId,
+    this.placed = false,
+    super.key,
+  });
 
   final String orderId;
+  final bool placed;
 
   @override
-  Widget build(BuildContext context) => TitledScreen(
-    title: AppStrings.orderConfirmationTitle,
-    simulatedLabel: AppStrings.virtualFunds,
-    body: BlocBuilder<OrderConfirmationCubit, OrderConfirmationState>(
+  Widget build(BuildContext context) {
+    final body = BlocBuilder<OrderConfirmationCubit, OrderConfirmationState>(
       builder: (context, state) => switch (state) {
         OrderConfirmationLoading() => const AppLoadingView(),
-        OrderConfirmationLoaded(:final order) => OrderConfirmationDetails(
-          order: order,
-        ),
+        OrderConfirmationLoaded(entry: ExecutedEntry(:final order)) =>
+          OrderSuccessView(order: order, placed: placed),
+        OrderConfirmationLoaded(entry: RejectedEntry(:final order)) =>
+          OrderRejectedView(order: order, placed: placed),
         OrderConfirmationNotFound() => const _Problem(
           child: AppEmptyState(
             icon: Icons.search_off,
@@ -47,8 +56,39 @@ class OrderConfirmationScreen extends StatelessWidget {
           ),
         ),
       },
-    ),
-  );
+    );
+    if (!placed) {
+      return TitledScreen(
+        title: PortfolioStrings.orderDetailsTitle,
+        simulatedLabel: AppStrings.virtualFunds,
+        body: body,
+      );
+    }
+    return Scaffold(
+      body: SafeArea(
+        child: MaxContentWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SimulatedLabel(label: AppStrings.virtualFunds),
+                ),
+              ),
+              Expanded(child: body),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// An error or not-found message that still offers every way on.

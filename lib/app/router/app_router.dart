@@ -50,7 +50,12 @@ GoRouter createAppRouter(AppPages pages) => GoRouter(
       builder: (context, state) {
         final orderId = state.pathParameters[AppRoutes.orderIdParam];
         if (orderId == null || orderId.isEmpty) return const NotFoundScreen();
-        return pages.confirmation(orderId);
+        return pages.confirmation(
+          orderId,
+          placed:
+              state.uri.queryParameters[AppRoutes.placedParam] ==
+              AppRoutes.placedValue,
+        );
       },
     ),
     GoRoute(

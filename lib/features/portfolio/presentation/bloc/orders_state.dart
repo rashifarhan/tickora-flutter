@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:tickora/core/result/failure.dart';
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_day_group.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_filter.dart';
-import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
 /// What the Orders segment shows.
 sealed class OrdersState extends Equatable {
@@ -39,13 +39,13 @@ final class OrdersFailed extends OrdersState {
 final class OrdersLoaded extends OrdersState {
   OrdersLoaded({
     required this.filter,
-    required List<TradeOrder> orders,
+    required List<OrderHistoryEntry> orders,
     required List<OrderDayGroup> days,
   }) : orders = List.unmodifiable(orders),
        days = List.unmodifiable(days);
 
   final OrderFilter filter;
-  final List<TradeOrder> orders;
+  final List<OrderHistoryEntry> orders;
   final List<OrderDayGroup> days;
 
   @override

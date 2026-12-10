@@ -43,6 +43,7 @@ abstract final class PortfolioStrings {
   static const String filterSell = 'Sell';
   static const String sideBuy = 'Buy';
   static const String sideSell = 'Sell';
+  static const String statusRejected = 'Rejected';
   static const String statusExecuted = 'Executed';
   static const String price = 'Price';
   static const String total = 'Total';
@@ -93,6 +94,47 @@ abstract final class PortfolioStrings {
 
   static const String executedAt = 'Time';
   static const String virtualFundsNow = 'Virtual funds now';
+
+  // Order result (success and rejection)
+  static const String orderExecuted = 'Order executed';
+  static const String orderNotPlaced = 'Order not placed';
+  static const String orderDetailsTitle = 'Order details';
+  static String boughtSentence(int quantity, String symbol) =>
+      'You bought ${shareCount(quantity)} of $symbol';
+  static String soldSentence(int quantity, String symbol) =>
+      'You sold ${shareCount(quantity)} of $symbol';
+  static String triedBuySentence(int quantity, String symbol) =>
+      'You tried to buy ${shareCount(quantity)} of $symbol';
+  static String triedSellSentence(int quantity, String symbol) =>
+      'You tried to sell ${shareCount(quantity)} of $symbol';
+  static const String paidFromFunds = 'Paid from virtual funds';
+  static const String addedToFunds = 'Added to virtual funds';
+  static const String pricePerShare = 'Price per share';
+  static String sharesOwnedNow(String symbol) => '$symbol shares you own now';
+  static String simulatedOrderAt(String time) => 'Simulated order · $time';
+  static const String done = 'Done';
+  static const String changeOrder = 'Change order';
+  static const String nothingChanged =
+      'Nothing changed: your virtual funds and shares are the same.';
+  static String notEnoughFundsReason({
+    required String needed,
+    required String available,
+    required String shortfall,
+  }) =>
+      'At the price when you submitted, this order needed $needed, but you '
+      'had $available in virtual funds ($shortfall short).';
+  static String noSharesReason(String symbol) =>
+      'You do not own any $symbol shares, so there was nothing to sell.';
+  static String notEnoughSharesReason(int held, int requested) =>
+      'You own ${shareCount(held)}, fewer than the $requested you tried to '
+      'sell.';
+  static const String marketPausedReason =
+      'The simulated market was paused, so there was no live price to trade '
+      'at.';
+  static const String reason = 'Reason';
+  static const String notEnoughFundsShort = 'Not enough virtual funds';
+  static const String notEnoughSharesShort = 'Not enough shares';
+  static const String marketPausedShort = 'Market was paused';
 
   static const String viewHoldings = 'View holdings';
   static const String viewOrders = 'View orders';

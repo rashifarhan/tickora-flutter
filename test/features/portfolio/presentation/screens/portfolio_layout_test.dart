@@ -105,7 +105,38 @@ void main() {
     );
   });
 
-  testLayoutMatrix('order confirmation lays out', (tester, layout) async {
+  testLayoutMatrix('order success result lays out', (tester, layout) async {
+    final harness = PortfolioHarness(orders: orders);
+    await harness.pump(
+      tester,
+      AppRoutes.confirmationFor('o0', placed: true),
+      sizeWindow: false,
+    );
+
+    expect(
+      find.text(PortfolioStrings.soldSentence(9999, 'RELIANCE')),
+      findsOneWidget,
+    );
+    await scrollTo(tester, find.text(PortfolioStrings.done), list: ListView);
+  });
+
+  testLayoutMatrix('order rejected result lays out', (tester, layout) async {
+    final harness = PortfolioHarness(orders: orders);
+    harness.historyRepository.rejected = [buildRejected(id: 'r0')];
+    await harness.pump(
+      tester,
+      AppRoutes.confirmationFor('r0', placed: true),
+      sizeWindow: false,
+    );
+
+    await scrollTo(
+      tester,
+      find.text(PortfolioStrings.changeOrder),
+      list: ListView,
+    );
+  });
+
+  testLayoutMatrix('order details lay out', (tester, layout) async {
     final harness = PortfolioHarness(orders: orders);
     await harness.pump(
       tester,
@@ -113,13 +144,9 @@ void main() {
       sizeWindow: false,
     );
 
-    expect(
-      find.text(PortfolioStrings.soldHeadline(9999, 'RELIANCE')),
-      findsOneWidget,
-    );
     await scrollTo(
       tester,
-      find.text(PortfolioStrings.backToMarkets),
+      find.text(PortfolioStrings.viewOrders),
       list: ListView,
     );
   });

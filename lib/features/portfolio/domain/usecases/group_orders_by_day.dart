@@ -1,6 +1,6 @@
+import 'package:tickora/features/orders/domain/entities/order_history_entry.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_day.dart';
 import 'package:tickora/features/portfolio/domain/entities/order_day_group.dart';
-import 'package:tickora/features/trading/domain/entities/trade_order.dart';
 
 /// Splits an order history into local calendar days, newest day first, and
 /// labels each day as today, yesterday or earlier relative to `now`.
@@ -12,18 +12,16 @@ final class GroupOrdersByDay {
   const GroupOrdersByDay();
 
   List<OrderDayGroup> call(
-    Iterable<TradeOrder> orders, {
+    Iterable<OrderHistoryEntry> orders, {
     required DateTime now,
   }) {
     final today = _localDateOf(now);
     // Built from date parts, so month and year boundaries roll over.
     final yesterday = DateTime(today.year, today.month, today.day - 1);
 
-    final ordersByDate = <DateTime, List<TradeOrder>>{};
+    final ordersByDate = <DateTime, List<OrderHistoryEntry>>{};
     for (final order in orders) {
-      ordersByDate
-          .putIfAbsent(_localDateOf(order.executedAt), () => [])
-          .add(order);
+      ordersByDate.putIfAbsent(_localDateOf(order.at), () => []).add(order);
     }
 
     return [
