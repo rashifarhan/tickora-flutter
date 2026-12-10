@@ -34,6 +34,21 @@ class TicketHeader extends StatelessWidget {
         const SizedBox(height: AppSpacing.xxs),
         Text(state.symbol, style: textTheme.labelLarge?.copyWith(color: muted)),
         const SizedBox(height: AppSpacing.sm),
+        // The label names the big number under it, so it never reads as a
+        // caption for the change line.
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                state.isLive
+                    ? TradingStrings.pricePerShare
+                    : TradingStrings.feedPausedPrice,
+                style: textTheme.bodyMedium?.copyWith(color: muted),
+              ),
+            ),
+            const InfoButton(entry: Glossary.ltp),
+          ],
+        ),
         // A lone number may scale down rather than clip at large text.
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -43,27 +58,8 @@ class TicketHeader extends StatelessWidget {
             style: textTheme.displaySmall,
           ),
         ),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.xs,
-          children: [
-            _ChangeText(quote: state.quote),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    state.isLive
-                        ? TradingStrings.pricePerShare
-                        : TradingStrings.feedPausedPrice,
-                    style: textTheme.bodyMedium?.copyWith(color: muted),
-                  ),
-                ),
-                const InfoButton(entry: Glossary.ltp),
-              ],
-            ),
-          ],
-        ),
+        const SizedBox(height: AppSpacing.xxs),
+        _ChangeText(quote: state.quote),
       ],
     );
   }
