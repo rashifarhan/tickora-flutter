@@ -37,7 +37,9 @@ abstract final class HomeStrings {
       'Prices paused. Showing the last simulated prices.';
 
   // Market pulse
-  static const String pulseSeparator = ' · ';
+  // En spaces: a little more air between the three counts than a plain
+  // space gives, while still allowing a wrap at large text sizes.
+  static const String pulseSeparator = '\u2002·\u2002';
   static const String openMarkets = 'Open markets';
 
   // Watchlist preview
