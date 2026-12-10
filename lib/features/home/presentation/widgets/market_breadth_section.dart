@@ -65,7 +65,8 @@ class MarketBreadthSection extends StatelessWidget {
 }
 
 /// The three counts on one line, wrapping at large text sizes. Direction
-/// reads from the arrows as well as the colour.
+/// reads from the arrows as well as the colour. Centred in its space, so the
+/// gaps to the icons on either side are equal.
 class LiveBreadthSummary extends StatelessWidget {
   const LiveBreadthSummary({super.key});
 
@@ -86,6 +87,7 @@ class LiveBreadthSummary extends StatelessWidget {
             style: TextStyle(color: trading.muted),
           );
           return Text.rich(
+            textAlign: TextAlign.center,
             TextSpan(
               style: style,
               children: [
