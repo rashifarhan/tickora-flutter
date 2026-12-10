@@ -3,5 +3,9 @@ enum ThemePreference {
   /// Follow the device's light or dark setting.
   system,
   light,
-  dark,
+  dark;
+
+  /// Used until the user picks one: dark, the usual look for trading apps.
+  /// The user can switch to light or the device setting in Settings.
+  static const ThemePreference initial = ThemePreference.dark;
 }

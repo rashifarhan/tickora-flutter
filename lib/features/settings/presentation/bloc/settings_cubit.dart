@@ -5,15 +5,15 @@ import 'package:tickora/features/settings/domain/entities/theme_preference.dart'
 import 'package:tickora/features/settings/domain/repositories/settings_repository.dart';
 import 'package:tickora/features/settings/presentation/bloc/settings_state.dart';
 
-/// App-scoped settings. Starts on the device theme and switches to the saved
-/// choice as soon as it is read.
+/// App-scoped settings. Starts on [ThemePreference.initial] and switches to
+/// the saved choice as soon as it is read.
 class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit(this._repository) : super(const SettingsState());
 
   final SettingsRepository _repository;
 
-  /// Reads the saved choice. A read failure keeps the device theme, which
-  /// is a safe default, so there is nothing to show the user.
+  /// Reads the saved choice. A read failure keeps the default theme, which
+  /// is safe, so there is nothing to show the user.
   Future<void> load() async {
     final result = await _repository.readThemePreference();
     if (isClosed) return;

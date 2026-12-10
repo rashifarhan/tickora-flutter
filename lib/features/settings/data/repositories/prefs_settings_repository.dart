@@ -21,10 +21,10 @@ final class PrefsSettingsRepository implements SettingsRepository {
     try {
       final stored = (await _preferences()).getString(_themeKey);
       // An unknown stored value (from a future version) falls back to the
-      // device setting instead of failing.
+      // default instead of failing.
       final preference = ThemePreference.values.firstWhere(
         (value) => value.name == stored,
-        orElse: () => ThemePreference.system,
+        orElse: () => ThemePreference.initial,
       );
       return Ok(preference);
     } on Exception catch (error, stackTrace) {

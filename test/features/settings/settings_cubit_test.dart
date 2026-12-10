@@ -32,13 +32,19 @@ void main() {
   blocTest<SettingsCubit, SettingsState>(
     'load applies the saved choice',
     build: () =>
-        SettingsCubit(FakeSettingsRepository(stored: ThemePreference.dark)),
+        SettingsCubit(FakeSettingsRepository(stored: ThemePreference.light)),
     act: (cubit) => cubit.load(),
-    expect: () => [const SettingsState(themePreference: ThemePreference.dark)],
+    expect: () => [const SettingsState(themePreference: ThemePreference.light)],
   );
 
+  test('starts in the dark theme before anything is read', () {
+    final cubit = SettingsCubit(FakeSettingsRepository());
+    addTearDown(cubit.close);
+    expect(cubit.state.themePreference, ThemePreference.dark);
+  });
+
   blocTest<SettingsCubit, SettingsState>(
-    'a failed read keeps the device theme',
+    'a failed read keeps the dark theme',
     build: () => SettingsCubit(FakeSettingsRepository()..failReads = true),
     act: (cubit) => cubit.load(),
     expect: () => <SettingsState>[],
@@ -56,11 +62,11 @@ void main() {
   blocTest<SettingsCubit, SettingsState>(
     'a failed save keeps the choice and reports it',
     build: () => SettingsCubit(FakeSettingsRepository()..failWrites = true),
-    act: (cubit) => cubit.selectTheme(ThemePreference.dark),
+    act: (cubit) => cubit.selectTheme(ThemePreference.light),
     expect: () => [
-      const SettingsState(themePreference: ThemePreference.dark),
+      const SettingsState(themePreference: ThemePreference.light),
       const SettingsState(
-        themePreference: ThemePreference.dark,
+        themePreference: ThemePreference.light,
         saveFailed: true,
       ),
     ],
@@ -69,7 +75,7 @@ void main() {
   blocTest<SettingsCubit, SettingsState>(
     'selecting the current choice does nothing',
     build: () => SettingsCubit(FakeSettingsRepository()),
-    act: (cubit) => cubit.selectTheme(ThemePreference.system),
+    act: (cubit) => cubit.selectTheme(ThemePreference.dark),
     expect: () => <SettingsState>[],
   );
 

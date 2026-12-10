@@ -13,9 +13,9 @@ Object? valueOf<T>(Result<T> result) => switch (result) {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('defaults to the device theme when nothing is saved', () async {
+  test('a new install starts in the dark theme', () async {
     final result = await PrefsSettingsRepository().readThemePreference();
-    expect(valueOf(result), ThemePreference.system);
+    expect(valueOf(result), ThemePreference.dark);
   });
 
   test('saves and reads back every choice', () async {
@@ -26,10 +26,10 @@ void main() {
     }
   });
 
-  test('an unknown stored value falls back to the device theme', () async {
+  test('an unknown stored value falls back to the dark theme', () async {
     SharedPreferences.setMockInitialValues({'settings.theme': 'sepia'});
     final result = await PrefsSettingsRepository().readThemePreference();
-    expect(valueOf(result), ThemePreference.system);
+    expect(valueOf(result), ThemePreference.dark);
   });
 
   test('a storage error is a value, not a throw', () async {

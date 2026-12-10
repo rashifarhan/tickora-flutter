@@ -4,7 +4,7 @@ import 'package:tickora/features/settings/domain/entities/theme_preference.dart'
 /// App-wide settings as the UI sees them.
 final class SettingsState extends Equatable {
   const SettingsState({
-    this.themePreference = ThemePreference.system,
+    this.themePreference = ThemePreference.initial,
     this.saveFailed = false,
   });
 

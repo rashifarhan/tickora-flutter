@@ -36,25 +36,8 @@ void main() {
   Brightness brightnessOf(WidgetTester tester) =>
       Theme.of(tester.element(find.byType(SettingsScreen))).brightness;
 
-  testWidgets('choosing Dark and Light switches the whole app', (tester) async {
+  testWidgets('starts dark even when the device is light', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    final repository = FakeSettingsRepository();
-    await pumpSettings(tester, repository: repository);
-    expect(brightnessOf(tester), Brightness.light);
-
-    await tester.tap(find.text(SettingsStrings.themeDark));
-    await tester.pumpAndSettle();
-    expect(brightnessOf(tester), Brightness.dark);
-    expect(repository.stored, ThemePreference.dark);
-
-    await tester.tap(find.text(SettingsStrings.themeLight));
-    await tester.pumpAndSettle();
-    expect(brightnessOf(tester), Brightness.light);
-  });
-
-  testWidgets('Match device follows the system brightness', (tester) async {
-    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await pumpSettings(tester);
 
@@ -62,7 +45,37 @@ void main() {
     final selected = tester.widget<RadioGroup<ThemePreference>>(
       find.byType(RadioGroup<ThemePreference>),
     );
-    expect(selected.groupValue, ThemePreference.system);
+    expect(selected.groupValue, ThemePreference.dark);
+  });
+
+  testWidgets('choosing Light and Dark switches the whole app', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final repository = FakeSettingsRepository();
+    await pumpSettings(tester, repository: repository);
+
+    await tester.tap(find.text(SettingsStrings.themeLight));
+    await tester.pumpAndSettle();
+    expect(brightnessOf(tester), Brightness.light);
+    expect(repository.stored, ThemePreference.light);
+
+    await tester.tap(find.text(SettingsStrings.themeDark));
+    await tester.pumpAndSettle();
+    expect(brightnessOf(tester), Brightness.dark);
+    expect(repository.stored, ThemePreference.dark);
+  });
+
+  testWidgets('Match device follows the system brightness', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final repository = FakeSettingsRepository(stored: ThemePreference.dark);
+    await pumpSettings(tester, repository: repository);
+
+    await tester.tap(find.text(SettingsStrings.themeSystem));
+    await tester.pumpAndSettle();
+
+    expect(brightnessOf(tester), Brightness.light);
+    expect(repository.stored, ThemePreference.system);
   });
 
   testWidgets('a failed save tells the user once', (tester) async {
@@ -71,7 +84,7 @@ void main() {
       repository: FakeSettingsRepository()..failWrites = true,
     );
 
-    await tester.tap(find.text(SettingsStrings.themeDark));
+    await tester.tap(find.text(SettingsStrings.themeLight));
     await tester.pump();
     await tester.pump();
 
