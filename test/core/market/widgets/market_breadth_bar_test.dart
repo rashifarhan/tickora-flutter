@@ -32,7 +32,8 @@ void main() {
     final flexes = tester
         .widgetList<Expanded>(find.byType(Expanded))
         .map((e) => e.flex);
-    expect(flexes, [6, 3, 1]);
+    // Same order as the labels: rising, unchanged, falling.
+    expect(flexes, [6, 1, 3]);
   });
 
   testWidgets('paints every segment at the full bar height', (tester) async {
@@ -40,14 +41,30 @@ void main() {
 
     final segments = find.descendant(
       of: find.byType(Expanded),
-      matching: find.byType(ColoredBox),
+      matching: find.byType(DecoratedBox),
     );
     expect(segments, findsNWidgets(3));
     for (final element in segments.evaluate()) {
       final size = (element.renderObject! as RenderBox).size;
-      expect(size.height, 6);
+      expect(size.height, 8);
       expect(size.width, greaterThan(0));
     }
+  });
+
+  testWidgets('spreads rising, unchanged and falling across one line', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(breadth));
+
+    final rising = tester.getRect(find.text(MarketStrings.rising(6)));
+    final unchanged = tester.getRect(find.text(MarketStrings.unchanged(1)));
+    final falling = tester.getRect(find.text(MarketStrings.falling(3)));
+    expect(rising.top, unchanged.top);
+    expect(unchanged.top, falling.top);
+    expect(rising.right, lessThan(unchanged.left));
+    expect(unchanged.right, lessThan(falling.left));
+    // Falling sits at the far edge, under which the red segment ends.
+    expect(falling.right, tester.getRect(find.byType(MarketBreadthBar)).right);
   });
 
   testWidgets('draws a neutral track when nothing has moved', (tester) async {

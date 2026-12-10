@@ -13,6 +13,9 @@ abstract final class AppStrings {
 
   // Screen titles
   static const String homeTitle = 'Home';
+
+  /// The app's name as Home's header shows it.
+  static const String wordmark = 'tickora.';
   static const String watchlistsTitle = 'Watchlists';
   static const String marketsTitle = 'Markets';
   static const String portfolioTitle = 'Portfolio';

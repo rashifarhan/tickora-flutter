@@ -14,12 +14,14 @@ final class AppPalette {
     required this.divider,
     required this.rowDivider,
     required this.segmentFill,
+    required this.neutralSegment,
     required this.accent,
     required this.onAccent,
     required this.accentTint,
     required this.heroFill,
     required this.onHeroFill,
-    required this.heroPillFill,
+    required this.onHeroMuted,
+    required this.heroDivider,
     required this.gain,
     required this.loss,
     required this.onLossFill,
@@ -40,12 +42,14 @@ final class AppPalette {
     divider: Color(0xFFE3DED2),
     rowDivider: Color(0xFFEFEBE2),
     segmentFill: Color(0xFFE7E1D4),
+    neutralSegment: Color(0xFF9A9488),
     accent: Color(0xFF0F5C4C),
     onAccent: Color(0xFFFFFFFF),
     accentTint: Color(0xFFE3EFEA),
     heroFill: Color(0xFF0F5C4C),
     onHeroFill: Color(0xFFFFFFFF),
-    heroPillFill: Color(0x26FFFFFF),
+    onHeroMuted: Color(0xFFCFE3DA),
+    heroDivider: Color(0x33FFFFFF),
     gain: Color(0xFF127A4B),
     loss: Color(0xFFB3261E),
     onLossFill: Color(0xFFFFFFFF),
@@ -66,12 +70,14 @@ final class AppPalette {
     divider: Color(0xFF2E2B26),
     rowDivider: Color(0xFF2A2722),
     segmentFill: Color(0xFF26231F),
+    neutralSegment: Color(0xFF7A7468),
     accent: Color(0xFF6CC4AA),
     onAccent: Color(0xFF07211B),
     accentTint: Color(0xFF1D332C),
     heroFill: Color(0xFF134A3E),
     onHeroFill: Color(0xFFF1ECE2),
-    heroPillFill: Color(0x1FFFFFFF),
+    onHeroMuted: Color(0xFFB9D3C8),
+    heroDivider: Color(0x26FFFFFF),
     gain: Color(0xFF4CC38A),
     loss: Color(0xFFF2766B),
     onLossFill: Color(0xFF1A0A08),
@@ -94,6 +100,10 @@ final class AppPalette {
   final Color divider;
   final Color rowDivider;
   final Color segmentFill;
+
+  /// Grey for the "unchanged" share of a bar; 3:1 on surface, like gain
+  /// and loss.
+  final Color neutralSegment;
   final Color accent;
 
   /// Text and icons on a filled accent surface (primary buttons).
@@ -109,8 +119,11 @@ final class AppPalette {
   /// Text on [heroFill].
   final Color onHeroFill;
 
-  /// Translucent pill on [heroFill] (the overall P&L chip).
-  final Color heroPillFill;
+  /// Secondary text on [heroFill]: labels and the overall change line.
+  final Color onHeroMuted;
+
+  /// Thin translucent rule inside the hero card.
+  final Color heroDivider;
   final Color gain;
   final Color loss;
 

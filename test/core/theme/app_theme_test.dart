@@ -54,6 +54,10 @@ void main() {
           contrastRatio(palette.onHeroFill, palette.heroFill),
           greaterThanOrEqualTo(4.5),
         );
+        expect(
+          contrastRatio(palette.onHeroMuted, palette.heroFill),
+          greaterThanOrEqualTo(4.5),
+        );
       });
 
       test('accent text meets 4.5:1 on the accent tint', () {
@@ -62,6 +66,19 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
       });
+    });
+
+    test('$name breadth bar segments meet 3:1 on the card', () {
+      for (final segment in [
+        palette.gain,
+        palette.loss,
+        palette.neutralSegment,
+      ]) {
+        expect(
+          contrastRatio(segment, palette.surface),
+          greaterThanOrEqualTo(3),
+        );
+      }
     });
 
     group('$name input boundary', () {

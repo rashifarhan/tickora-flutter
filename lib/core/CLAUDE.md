@@ -96,10 +96,12 @@ These values are the tokens. Change them here and in `core/theme` together, neve
 | divider | `#E3DED2` | `#2E2B26` |
 | row divider | `#EFEBE2` | `#2A2722` |
 | segment / badge fill | `#E7E1D4` | `#26231F` |
+| neutral segment (unchanged share of the breadth bar; 3:1 on surface) | `#9A9488` | `#7A7468` |
 | accent | `#0F5C4C` | `#6CC4AA` |
 | onAccent (text on accent fill) | `#FFFFFF` | `#07211B` |
 | accentTint (selected wash, soft callouts) | `#E3EFEA` | `#1D332C` |
 | heroFill / onHeroFill (Home hero card) | `#0F5C4C` / `#FFFFFF` | `#134A3E` / `#F1ECE2` |
+| onHeroMuted / heroDivider (hero labels, rule) | `#CFE3DA` / `#FFFFFF` 20% | `#B9D3C8` / `#FFFFFF` 15% |
 | gain | `#127A4B` | `#4CC38A` |
 | loss | `#B3261E` | `#F2766B` |
 | flash gain bg | `#E4F2EA` | `#1B2E24` |
@@ -108,14 +110,17 @@ These values are the tokens. Change them here and in `core/theme` together, neve
 
 **Refresh (decided 2026-12-09 from the user's mockups):** primary buttons and selected states (chips,
 segments, active tab) are filled **accent green** with `onAccent` text, so tappable things read as tappable.
-A selected Sell is filled with loss red. Home's account card is a green hero (`heroFill`). Screen headers put
+A selected Sell is filled with loss red. Home's account card is the **only** green card (`heroFill`): total value, the overall change line, a
+rule, then virtual funds and holdings value inside it. Everything else on Home is a white card. Home's header is
+the `tickora.` wordmark. "Market pulse" spreads `▲ 6 rising`, `1 unchanged`, `3 falling ▼` across one line above
+a bar of rounded segments with gaps, in the same order. Screen headers put
 "● Simulated market" under the title (`SimulatedLabel`), with help (glossary) and Settings icons on the right.
 On the loss/sell fill in dark mode, use dark text (`#1A0A08`), not white.
 
 **Shape and components**
 - Pills (radius 999) for chips, segmented Buy/Sell, primary buttons and badges. Radius 20 for cards and list
   groups, 12 for inputs. Rows sit inside a rounded card group, not edge to edge.
-- `SimulatedLabel` (dot + muted text under the title) marks every screen; `SimulatedBadge`, a pill in the
+- `SimulatedLabel` (accent dot + accent text in an accent-tint pill, under the title) marks every screen; `SimulatedBadge`, a pill in the
   segment fill with an accent dot, stays for inline notices such as the ticket's simulated order. `InfoButton` is a 15px outline ⓘ inside a 44px target.
 - Watchlist editing borrows Signal's pattern behind an **Edit** toggle: rows stay clean until Edit reveals
   − to remove and ≡ drag handles; Undo bar on removal. Lists switch with chips.

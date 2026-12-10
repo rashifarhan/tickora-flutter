@@ -11,8 +11,8 @@ abstract final class MarketStrings {
 
   /// Breadth bar labels; the arrow keeps direction readable without colour.
   static String rising(int count) => '▲ $count rising';
-  static String falling(int count) => '▼ $count falling';
-  static String unchanged(int count) => '• $count unchanged';
+  static String falling(int count) => '$count falling ▼';
+  static String unchanged(int count) => '$count unchanged';
 
   /// Market breadth, e.g. `▲ 6 up · ▼ 3 down · 1 unchanged`.
   static String breadth({

@@ -13,18 +13,20 @@ abstract final class HomeStrings {
 
   // Account summary
   static const String accountValue = 'Total account value';
-  static const String overall = 'Overall';
-  static String overallAmount(String arrow, String amount) => '$arrow $amount';
-  static String overallPercent(String percent) => '($percent)';
-  static String sinceStart(String startingFunds) =>
-      'Since you started with $startingFunds';
+
+  /// The hero's small caps label; screen readers get [accountValue].
+  static const String accountValueLabel = 'TOTAL ACCOUNT VALUE';
+  static String overallLine(String arrow, String amount, String percent) =>
+      '$arrow\u00A0$amount ($percent) overall';
+  static String overallSemantics(
+    String amount,
+    String percent,
+    String startingFunds,
+  ) =>
+      'Overall change $amount ($percent) since you started with '
+      '$startingFunds';
   static const String virtualFunds = 'Virtual funds';
   static const String holdingsValue = 'Holdings value';
-  static const String unrealisedPnl = 'Unrealised P&L';
-  static String firstTimeFundsNote(String startingFunds) =>
-      'These are your starting virtual funds of $startingFunds. Nothing has '
-      'been bought or sold yet.';
-  static const String noHoldingsNote = 'You hold no shares right now.';
   static const String openPortfolio = 'Open portfolio';
   static const String accountErrorTitle = 'Your account could not be loaded';
   static const String accountErrorMessage =
@@ -34,9 +36,12 @@ abstract final class HomeStrings {
   static const String pricesPaused =
       'Prices paused. Showing the last simulated prices.';
 
-  // Market breadth
-  static const String breadthCaption =
-      'Simulated stocks up or down since the previous close';
+  // Market pulse
+  static const String marketPulseTitle = 'Market pulse';
+  static const String explore = 'Explore';
+  static const String exploreMarkets = 'Explore the Markets tab';
+  static String breadthCaption(int stockCount) =>
+      'Across the $stockCount simulated stocks';
   static const String openMarkets = 'Open markets';
 
   // Watchlist preview

@@ -18,12 +18,14 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
     required this.secondaryText,
     required this.rowDivider,
     required this.segmentFill,
+    required this.neutralSegment,
     required this.accent,
     required this.onAccent,
     required this.accentTint,
     required this.heroFill,
     required this.onHeroFill,
-    required this.heroPillFill,
+    required this.onHeroMuted,
+    required this.heroDivider,
   });
 
   factory TradingTheme.fromPalette(
@@ -39,12 +41,14 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
     secondaryText: palette.secondaryText,
     rowDivider: palette.rowDivider,
     segmentFill: palette.segmentFill,
+    neutralSegment: palette.neutralSegment,
     accent: palette.accent,
     onAccent: palette.onAccent,
     accentTint: palette.accentTint,
     heroFill: palette.heroFill,
     onHeroFill: palette.onHeroFill,
-    heroPillFill: palette.heroPillFill,
+    onHeroMuted: palette.onHeroMuted,
+    heroDivider: palette.heroDivider,
   );
 
   final Color gain;
@@ -56,12 +60,14 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
   final Color secondaryText;
   final Color rowDivider;
   final Color segmentFill;
+  final Color neutralSegment;
   final Color accent;
   final Color onAccent;
   final Color accentTint;
   final Color heroFill;
   final Color onHeroFill;
-  final Color heroPillFill;
+  final Color onHeroMuted;
+  final Color heroDivider;
 
   @override
   TradingTheme copyWith({
@@ -74,12 +80,14 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
     Color? secondaryText,
     Color? rowDivider,
     Color? segmentFill,
+    Color? neutralSegment,
     Color? accent,
     Color? onAccent,
     Color? accentTint,
     Color? heroFill,
     Color? onHeroFill,
-    Color? heroPillFill,
+    Color? onHeroMuted,
+    Color? heroDivider,
   }) => TradingTheme(
     gain: gain ?? this.gain,
     loss: loss ?? this.loss,
@@ -90,12 +98,14 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
     secondaryText: secondaryText ?? this.secondaryText,
     rowDivider: rowDivider ?? this.rowDivider,
     segmentFill: segmentFill ?? this.segmentFill,
+    neutralSegment: neutralSegment ?? this.neutralSegment,
     accent: accent ?? this.accent,
     onAccent: onAccent ?? this.onAccent,
     accentTint: accentTint ?? this.accentTint,
     heroFill: heroFill ?? this.heroFill,
     onHeroFill: onHeroFill ?? this.onHeroFill,
-    heroPillFill: heroPillFill ?? this.heroPillFill,
+    onHeroMuted: onHeroMuted ?? this.onHeroMuted,
+    heroDivider: heroDivider ?? this.heroDivider,
   );
 
   @override
@@ -112,13 +122,15 @@ final class TradingTheme extends ThemeExtension<TradingTheme> {
           Color.lerp(secondaryText, other.secondaryText, t) ?? secondaryText,
       rowDivider: Color.lerp(rowDivider, other.rowDivider, t) ?? rowDivider,
       segmentFill: Color.lerp(segmentFill, other.segmentFill, t) ?? segmentFill,
+      neutralSegment:
+          Color.lerp(neutralSegment, other.neutralSegment, t) ?? neutralSegment,
       accent: Color.lerp(accent, other.accent, t) ?? accent,
       onAccent: Color.lerp(onAccent, other.onAccent, t) ?? onAccent,
       accentTint: Color.lerp(accentTint, other.accentTint, t) ?? accentTint,
       heroFill: Color.lerp(heroFill, other.heroFill, t) ?? heroFill,
       onHeroFill: Color.lerp(onHeroFill, other.onHeroFill, t) ?? onHeroFill,
-      heroPillFill:
-          Color.lerp(heroPillFill, other.heroPillFill, t) ?? heroPillFill,
+      onHeroMuted: Color.lerp(onHeroMuted, other.onHeroMuted, t) ?? onHeroMuted,
+      heroDivider: Color.lerp(heroDivider, other.heroDivider, t) ?? heroDivider,
     );
   }
 }

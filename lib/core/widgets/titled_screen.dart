@@ -9,7 +9,7 @@ import 'package:tickora/core/widgets/header_actions_scope.dart';
 import 'package:tickora/core/widgets/max_content_width.dart';
 import 'package:tickora/core/widgets/simulated_label.dart';
 
-/// Standard screen frame: a Fraunces title with a "● Simulated market" line
+/// Standard screen frame: a Fraunces title with a "● Simulated market" pill
 /// under it, header icons on the right, and the body capped to a readable
 /// width.
 ///
@@ -75,7 +75,7 @@ class TitledScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: AppSpacing.xxs),
+                const SizedBox(height: AppSpacing.xs),
                 SimulatedLabel(label: simulatedLabel),
               ],
             ),
@@ -93,7 +93,7 @@ class TitledScreen extends StatelessWidget {
   }
 }
 
-/// Height that fits the scaled title (up to two lines) and the label line.
+/// Height that fits the scaled title (up to two lines) and the label pill.
 double _measureToolbarHeight(
   BuildContext context, {
   required String title,
@@ -125,7 +125,11 @@ double _measureToolbarHeight(
     2,
   );
   final labelPainter = measure(label, SimulatedLabel.labelStyle(context), 1);
-  final content = titlePainter.height + AppSpacing.xxs + labelPainter.height;
+  final content =
+      titlePainter.height +
+      AppSpacing.xs +
+      labelPainter.height +
+      2 * SimulatedLabel.verticalPadding;
   titlePainter.dispose();
   labelPainter.dispose();
   return math.max(kToolbarHeight, content + 2 * AppSpacing.sm);
