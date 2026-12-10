@@ -11,40 +11,41 @@ void main() {
     ('light', AppTheme.light()),
     ('dark', AppTheme.dark()),
   ]) {
-    testWidgets('the selected segment is marked in accent ($name)', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: Scaffold(
-            body: PortfolioSegmentControl(
-              selected: PortfolioSegment.holdings,
-              onChanged: (_) {},
+    testWidgets(
+      'the selected segment is solid accent, like the chips ($name)',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Scaffold(
+              body: PortfolioSegmentControl(
+                selected: PortfolioSegment.holdings,
+                onChanged: (_) {},
+              ),
             ),
           ),
-        ),
-      );
-      final trading = theme.extension<TradingTheme>()!;
+        );
+        final trading = theme.extension<TradingTheme>()!;
 
-      Material fillOf(String label) => tester.widget<Material>(
-        find
-            .ancestor(of: find.text(label), matching: find.byType(Material))
-            .first,
-      );
-      Color? textColorOf(String label) =>
-          tester.widget<Text>(find.text(label)).style?.color;
+        Material fillOf(String label) => tester.widget<Material>(
+          find
+              .ancestor(of: find.text(label), matching: find.byType(Material))
+              .first,
+        );
+        Color? textColorOf(String label) =>
+            tester.widget<Text>(find.text(label)).style?.color;
 
-      expect(
-        fillOf(PortfolioStrings.holdingsSegment).color,
-        trading.accentTint,
-      );
-      expect(textColorOf(PortfolioStrings.holdingsSegment), trading.accent);
-      expect(fillOf(PortfolioStrings.ordersSegment).color, Colors.transparent);
-      expect(
-        textColorOf(PortfolioStrings.ordersSegment),
-        trading.secondaryText,
-      );
-    });
+        expect(fillOf(PortfolioStrings.holdingsSegment).color, trading.accent);
+        expect(textColorOf(PortfolioStrings.holdingsSegment), trading.onAccent);
+        expect(
+          fillOf(PortfolioStrings.ordersSegment).color,
+          Colors.transparent,
+        );
+        expect(
+          textColorOf(PortfolioStrings.ordersSegment),
+          trading.secondaryText,
+        );
+      },
+    );
   }
 }

@@ -103,9 +103,9 @@ class _SegmentButton extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        // Accent tint, like the active tab: a view switch, so quieter than
-        // the solid green of an action or a filter chip.
-        color: selected ? context.tradingTheme.accentTint : Colors.transparent,
+        // Solid accent, like every selected chip and the Buy side; only the
+        // bottom navigation keeps the platform's tinted indicator.
+        color: selected ? context.tradingTheme.accent : Colors.transparent,
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.pill),
         child: InkWell(
           customBorder: const RoundedRectangleBorder(
@@ -127,7 +127,7 @@ class _SegmentButton extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: selected
-                        ? context.tradingTheme.accent
+                        ? context.tradingTheme.onAccent
                         : context.tradingTheme.secondaryText,
                   ),
                 ),
