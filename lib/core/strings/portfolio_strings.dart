@@ -18,7 +18,7 @@ abstract final class PortfolioStrings {
   static const String sortPnl = 'P&L ↓';
   static const String sortSymbol = 'Symbol';
   static const String sortCurrentValue = 'Value';
-  static const String averageCostTerm = 'Average cost';
+  static const String averageCostTerm = 'What does “Avg. cost” mean?';
   static const String quantityShort = 'Qty';
   static const String averageCost = 'Avg. cost';
   static const String ltp = 'LTP';
