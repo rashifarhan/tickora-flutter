@@ -84,9 +84,6 @@ abstract final class TradingStrings {
       'The order could not be saved, so nothing changed. Try again.';
 
   // Summary
-  static const String previewTitle = 'What this order does';
-  static const String simulatedOrder = 'Simulated order';
-  static const String previewQuantity = 'Quantity';
   static const String previewTotal = 'Estimated order value';
   static const String previewRemainingFunds = 'Remaining virtual funds';
   static const String previewFundsAfterSale = 'Virtual funds after sale';

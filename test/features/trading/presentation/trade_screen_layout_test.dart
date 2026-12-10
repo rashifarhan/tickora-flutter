@@ -17,7 +17,7 @@ void main() {
   testLayoutMatrix('buy ticket lays out', (tester, layout) async {
     await TicketApp().pump(tester);
 
-    expect(find.text(TradingStrings.previewTitle), findsOneWidget);
+    expect(find.text(TradingStrings.previewTotal), findsOneWidget);
     expect(find.text(TradingStrings.buyShares(1)), findsOneWidget);
   });
 

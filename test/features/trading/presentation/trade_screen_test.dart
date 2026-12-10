@@ -43,7 +43,7 @@ void main() {
   }
 
   group('preview', () {
-    testWidgets('a buy shows price, quantity, value and funds now → after', (
+    testWidgets('a buy shows the order value and funds now → after', (
       tester,
     ) async {
       await TicketApp().pump(tester);
@@ -51,16 +51,15 @@ void main() {
 
       expect(find.text('Tata Consultancy Services'), findsOneWidget);
       expect(find.text('TCS'), findsOneWidget);
-      // The big live price and the price-per-share row.
-      expect(find.text('₹3,839.35'), findsNWidgets(2));
-      expect(find.text('2 shares'), findsOneWidget);
+      // The big live price only: the money card does not repeat it.
+      expect(find.text('₹3,839.35'), findsOneWidget);
       expect(find.text('₹7,678.70'), findsOneWidget);
       // Available funds now, remaining funds after.
       expect(find.text('₹1,00,000.00'), findsOneWidget);
       expect(find.text('₹92,321.30'), findsOneWidget);
       expect(find.text(TradingStrings.previewMaxBuyable), findsOneWidget);
       expect(find.text('26 shares'), findsOneWidget);
-      expect(find.text(TradingStrings.simulatedOrder), findsOneWidget);
+      expect(find.text(TradingStrings.availableFunds), findsOneWidget);
       expect(find.text(TradingStrings.previewNote), findsOneWidget);
     });
 
@@ -75,8 +74,8 @@ void main() {
       expect(find.text('₹7,678.70'), findsOneWidget);
       expect(find.text(TradingStrings.previewFundsAfterSale), findsOneWidget);
       expect(find.text('₹1,07,678.70'), findsOneWidget);
-      // Under the stepper and in the summary.
-      expect(find.text(TradingStrings.sharesYouOwn), findsNWidgets(2));
+      // Once, in the money card.
+      expect(find.text(TradingStrings.sharesYouOwn), findsOneWidget);
     });
 
     testWidgets('the preview follows the live price', (tester) async {
@@ -86,8 +85,8 @@ void main() {
       app.market.setPrice('TCS', const Money(400000));
       await tester.pump();
 
-      // Big price, price-per-share row and the 1-share order value.
-      expect(find.text('₹4,000.00'), findsNWidgets(3));
+      // Big price and the 1-share order value.
+      expect(find.text('₹4,000.00'), findsNWidgets(2));
       expect(find.text('₹96,000.00'), findsOneWidget);
       expect(find.text('25 shares'), findsOneWidget);
     });
@@ -135,7 +134,15 @@ void main() {
 
       expect(find.text(TradingStrings.noHoldingToSell('TCS')), findsOneWidget);
       expect(find.text(TradingStrings.blockedNoHolding), findsOneWidget);
-      expect(find.text('0'), findsOneWidget);
+      expect(
+        find.text(
+          TradingStrings.nowToAfter(
+            TradingStrings.count(0),
+            TradingStrings.previewNotAvailable,
+          ),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('switching to Sell revalidates against held shares', (

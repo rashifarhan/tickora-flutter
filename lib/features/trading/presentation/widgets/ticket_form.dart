@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tickora/core/money/money_format.dart';
-import 'package:tickora/core/strings/glossary.dart';
 import 'package:tickora/core/strings/trading_strings.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
@@ -15,7 +13,6 @@ import 'package:tickora/features/trading/presentation/widgets/side_toggle.dart';
 import 'package:tickora/features/trading/presentation/widgets/submit_bar.dart';
 import 'package:tickora/features/trading/presentation/widgets/ticket_header.dart';
 import 'package:tickora/features/trading/presentation/widgets/ticket_messages.dart';
-import 'package:tickora/features/trading/presentation/widgets/ticket_value_row.dart';
 
 /// The ticket's scrollable form with the submit bar.
 ///
@@ -116,7 +113,7 @@ class _Fields extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         _QuantitySection(state: state, bloc: bloc),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
         OrderPreviewCard(state: state),
         const SizedBox(height: AppSpacing.sm),
         const _PriceNote(),
@@ -125,7 +122,7 @@ class _Fields extends StatelessWidget {
   }
 }
 
-/// "Number of shares", the stepper, and what the user has to trade with.
+/// "Number of shares" and the stepper with Max.
 class _QuantitySection extends StatelessWidget {
   const _QuantitySection({required this.state, required this.bloc});
 
@@ -137,22 +134,9 @@ class _QuantitySection extends StatelessWidget {
     final evaluation = state.evaluation;
     final stepDown = evaluation.stepDown;
     final stepUp = evaluation.stepUp;
-    final (maxHint, availableRow) = switch (state.side) {
-      OrderSide.buy => (
-        TradingStrings.maxBuyHint,
-        TicketValueRow(
-          label: TradingStrings.availableFunds,
-          info: Glossary.availableFunds,
-          value: MoneyFormat.rupees(state.balance),
-        ),
-      ),
-      OrderSide.sell => (
-        TradingStrings.maxSellHint,
-        TicketValueRow(
-          label: TradingStrings.sharesYouOwn,
-          value: TradingStrings.count(state.heldQuantity),
-        ),
-      ),
+    final maxHint = switch (state.side) {
+      OrderSide.buy => TradingStrings.maxBuyHint,
+      OrderSide.sell => TradingStrings.maxSellHint,
     };
 
     return Column(
@@ -182,7 +166,6 @@ class _QuantitySection extends StatelessWidget {
               : () => bloc.add(const TicketMaxQuantityRequested()),
           maxHint: maxHint,
         ),
-        availableRow,
       ],
     );
   }

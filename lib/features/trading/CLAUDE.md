@@ -33,11 +33,12 @@ New state is published only after commit. Never navigate to confirmation unless 
   insufficient funds (show shortfall), insufficient shares (show held), no holding to sell.
 - Quantity is a − field + stepper with a **Max** action; `QuantityLimits` (domain) decides the max (Buy: whole
   shares the funds pay for; Sell: shares held; both capped at `kMaxOrderQuantity`) and the step bounds.
-  Under the stepper: available virtual funds (Buy) / shares you own (Sell).
-- **Wallet-impact preview**, always visible and live: price per share, quantity (whole shares), estimated
-  total, remaining virtual funds and maximum you can buy (Buy) or shares held now → after, proceeds and funds
-  after the sale (Sell). Labelled "Simulated order". The submit pill names the action ("Buy 10 shares"):
-  green for Buy, loss fill for Sell.
+- **Grouping (decided 2026-12-10):** inputs (side toggle, stepper, Max) sit on the page like a form; every
+  money effect sits in **one white card** under them, always visible and live. Buy: available virtual funds,
+  estimated order value, remaining virtual funds, maximum you can buy. Sell: shares you own now → after,
+  estimated proceeds, virtual funds after the sale. The price per share is the header's big live price, so the
+  card does not repeat it or the quantity. The screen's simulated pill marks it as simulated, so the card has no
+  badge. The submit pill names the action ("Buy 10 shares"): green for Buy, loss fill for Sell.
   The note says the final price is the one at submission. Every number comes from the same quote and `Money` math.
 - Error copy comes from `AppStrings` and is actionable (shortfall / held quantity / "price changed, review the estimate").
 - If validation flips because of a tick while the user is editing, show the "price changed" notice once; don't spam.
