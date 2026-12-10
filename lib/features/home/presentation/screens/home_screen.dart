@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tickora/core/strings/app_strings.dart';
+import 'package:tickora/core/strings/screen_guides.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/widgets/titled_screen.dart';
 import 'package:tickora/features/home/domain/entities/home_audience.dart';
@@ -25,6 +26,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TitledScreen(
+    guide: ScreenGuides.home,
     title: AppStrings.wordmark,
     simulatedLabel: AppStrings.simulatedMarket,
     body: RefreshWhenShown(

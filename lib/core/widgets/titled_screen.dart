@@ -2,18 +2,20 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:tickora/core/strings/app_strings.dart';
+import 'package:tickora/core/strings/screen_guide.dart';
 import 'package:tickora/core/strings/settings_strings.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
-import 'package:tickora/core/widgets/glossary_sheet.dart';
 import 'package:tickora/core/widgets/header_actions_scope.dart';
 import 'package:tickora/core/widgets/max_content_width.dart';
+import 'package:tickora/core/widgets/screen_guide_sheet.dart';
 import 'package:tickora/core/widgets/simulated_label.dart';
 
 /// Standard screen frame: a Fraunces title with a "● Simulated market" pill
 /// under it, header icons on the right, and the body capped to a readable
 /// width.
 ///
-/// The icons are the screen's own [actions], then help (the glossary), then
+/// The icons are the screen's own [actions], then help (the screen's
+/// [guide], when it has one), then
 /// Settings when a [HeaderActionsScope] provides it (the tab screens). The
 /// title wraps to two lines and the bar grows with the text scale instead of
 /// shrinking the text.
@@ -23,7 +25,7 @@ class TitledScreen extends StatelessWidget {
     required this.simulatedLabel,
     required this.body,
     this.actions = const [],
-    this.showHelp = true,
+    this.guide,
     super.key,
   });
 
@@ -36,17 +38,17 @@ class TitledScreen extends StatelessWidget {
   /// Screen-specific icon buttons, placed before help and settings.
   final List<Widget> actions;
 
-  /// Whether to offer the glossary help button.
-  final bool showHelp;
+  /// What the ? button explains for this screen; no button when null.
+  final ScreenGuide? guide;
 
   @override
   Widget build(BuildContext context) {
     final scope = HeaderActionsScope.maybeOf(context);
     final allActions = [
       ...actions,
-      if (showHelp)
+      if (guide case final guide?)
         IconButton(
-          onPressed: () => GlossarySheet.show(context),
+          onPressed: () => ScreenGuideSheet.show(context, guide),
           icon: const Icon(Icons.help_outline),
           tooltip: AppStrings.openHelp,
         ),

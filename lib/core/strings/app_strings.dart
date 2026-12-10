@@ -36,11 +36,11 @@ abstract final class AppStrings {
   // Guidance
   static String explainTerm(String term) => 'What is $term?';
   static const String close = 'Close';
-  static const String openHelp = 'Help: trading terms';
-  static const String helpTitle = 'Trading terms';
-  static const String helpIntro =
-      'Plain-language meanings of the words used in Tickora. Prices and '
-      'funds here are simulated; no real money is involved.';
+  static const String openHelp = 'Help: about this screen';
+  static const String helpWhatYouCanDo = 'What you can do here';
+  static const String helpWords = 'Words on this screen';
+  static const String helpSimulated =
+      'Prices and funds in Tickora are simulated. No real money is involved.';
   static const String loading = 'Loading';
 
   // Prices

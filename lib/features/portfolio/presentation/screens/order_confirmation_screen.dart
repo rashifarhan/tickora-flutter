@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/strings/portfolio_strings.dart';
+import 'package:tickora/core/strings/screen_guides.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/widgets/app_empty_state.dart';
 import 'package:tickora/core/widgets/app_error_view.dart';
@@ -59,6 +60,7 @@ class OrderConfirmationScreen extends StatelessWidget {
     );
     if (!placed) {
       return TitledScreen(
+        guide: ScreenGuides.orderDetails,
         title: PortfolioStrings.orderDetailsTitle,
         simulatedLabel: AppStrings.virtualFunds,
         body: body,

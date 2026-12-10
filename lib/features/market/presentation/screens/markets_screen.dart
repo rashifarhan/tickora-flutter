@@ -6,6 +6,7 @@ import 'package:tickora/core/constants/stock_info.dart';
 import 'package:tickora/core/market/widgets/market_breadth_bar.dart';
 import 'package:tickora/core/strings/app_strings.dart';
 import 'package:tickora/core/strings/market_strings.dart';
+import 'package:tickora/core/strings/screen_guides.dart';
 import 'package:tickora/core/theme/app_spacing.dart';
 import 'package:tickora/core/theme/trading_theme.dart';
 import 'package:tickora/core/widgets/app_empty_state.dart';
@@ -28,6 +29,7 @@ class MarketsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TitledScreen(
+    guide: ScreenGuides.markets,
     title: AppStrings.marketsTitle,
     simulatedLabel: AppStrings.simulatedMarket,
     actions: [
