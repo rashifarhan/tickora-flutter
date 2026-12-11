@@ -165,16 +165,17 @@ debug-build observation from the simulator, are in [`docs/performance.md`](docs/
 
 | Platform | Status |
 |---|---|
-| iOS (iPhone 17 Pro simulator, iOS 26.5, debug build) | Every feature and scenario checked by hand, including restart; walkthrough recorded here |
-| Android | Debug APK builds in CI (Ubuntu). Not yet run on a device or emulator |
+| iOS (iPhone 17 Pro simulator, iOS 26.5) | Every feature and scenario checked by hand in a debug build, including restart; `integration_test/app_flow_test.dart` passes; walkthrough recorded here |
+| Android | Debug APK builds in CI (Ubuntu, GitHub Actions). Not built locally and not yet run on a device or emulator |
 | macOS, Windows, Linux | Not verified |
 | Unit, BLoC and widget tests | Run on macOS locally and on Ubuntu in CI |
 
 ## Known limitations
 
 - **Performance is not yet measured** in profile mode on a physical device; no frame-time figures are claimed.
-- **Android** has only been built (debug APK in CI), not run. The local debug APK build failed because Gradle
-  could not download its wrapper (network timeout).
+- **Android** has only been built in CI (debug APK), never run on a device or emulator. Local builds on the
+  development Mac did not finish: first Gradle timed out downloading its wrapper, then the disk ran out of space
+  while Gradle downloaded its dependencies.
 - **macOS, Windows and Linux** are supported by the code (sqflite ffi on desktop) but have not been run.
 - **Web is not supported**: the app stores its ledger in SQLite through `sqflite`.
 - Prices are simulated and restart from their seed values on every launch, so holdings values differ slightly
