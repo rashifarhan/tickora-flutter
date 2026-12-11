@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tickora/app/di/app_provider.dart';
@@ -18,9 +20,12 @@ final GetIt _locator = GetIt.instance;
 
 /// Registers app-wide singletons, then each feature's module. Features add
 /// their registrations in `modules/<feature>_module.dart`, not here.
+///
+/// [feedRandom] seeds the market feed; only end-to-end tests pass it.
 Future<void> configureDependencies({
   required AppDatabase database,
   required Clock clock,
+  Random? feedRandom,
 }) async {
   await _locator.reset();
   _locator
@@ -28,7 +33,7 @@ Future<void> configureDependencies({
     ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close());
 
   // Market first: the ledger captures prices from it.
-  registerMarketModule(_locator);
+  registerMarketModule(_locator, feedRandom: feedRandom);
   registerTradingModule(_locator);
   registerWatchlistModule(_locator);
   registerPortfolioModule(_locator);

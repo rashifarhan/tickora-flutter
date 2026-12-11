@@ -12,13 +12,16 @@ import 'package:tickora/features/market/presentation/lifecycle/feed_lifecycle_bi
 
 /// Registers the market feed and `MarketRepository` (exactly one
 /// instance), and the app-scoped `MarketCubit`.
-void registerMarketModule(GetIt locator) {
+///
+/// [feedRandom] drives the feed's random walk. The app leaves it unseeded;
+/// end-to-end tests pass a seeded one so the price walk is repeatable.
+void registerMarketModule(GetIt locator, {Random? feedRandom}) {
   final clock = locator<Clock>();
   locator
     ..registerSingleton<MarketRepository>(
       MarketRepositoryImpl(
         // The one feed in the process. Unseeded in the app; tests seed it.
-        source: MockMarketFeed(random: Random(), clock: clock),
+        source: MockMarketFeed(random: feedRandom ?? Random(), clock: clock),
         clock: clock,
       ),
       dispose: (repository) => repository.dispose(),
