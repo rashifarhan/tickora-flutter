@@ -47,5 +47,6 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Claude Code local settings
-.claude/settings.local.json
+# AI assistant files, kept on the developer machine only
+.claude/
+CLAUDE.md
