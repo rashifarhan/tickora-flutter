@@ -45,7 +45,6 @@ layout matrix driver.
 | `test/features/home/`, `test/features/settings/` | Home sections fail independently and retry on their own; account summary maths; the theme starts dark, is saved and read back after a restart, and a failed save is reported. |
 | `test/app/` | Dependency injection wires one of everything; the startup failure screen retries without deleting data; the app shell switches tabs; the **layout matrix** renders every screen at 320, 390, 768 and 1280 dp, text scale 0.85 / 1.0 / 2.0, light and dark, with no overflow, a bottom bar below 600 dp and a rail from 600 dp. |
 | `integration_test/app_flow_test.dart` | The whole app on a real device: create a list, add RELIANCE, buy, check the wallet and holding, sell all, check the order history, then reopen the database and app and check everything is restored. Uses a seeded feed and a temporary database file. |
-| `integration_test/walkthrough/` | Not a correctness suite: it drives the app slowly for the walkthrough video recording. |
 
 ## What is not covered by automated tests
 

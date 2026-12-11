@@ -43,8 +43,8 @@ never reference each other: features stay in sync through repository streams tha
 ## Consequences and limits
 
 - More files per feature (state, event, bloc) than setState would need.
-- `MarketCubit` is app-scoped and always alive; a list must never be wrapped in a `BlocBuilder<MarketCubit>`. The
-  rule is written in `lib/features/market/CLAUDE.md` and covered by build-counter tests.
+- `MarketCubit` is app-scoped and always alive; a list must never be wrapped in a `BlocBuilder<MarketCubit>`. Build-counter
+  tests enforce this.
 - Cross-feature updates go through the database and repository streams, which adds one read after each commit.
   For a local SQLite file with a handful of rows this cost is small; it has not been profiled (see
   `docs/performance.md`).
