@@ -326,6 +326,21 @@ void main() {
       expect(restored.last.symbols, ['SBIN', 'AXISBANK']);
     });
 
+    test('a removed stock is still gone after a restart', () async {
+      final first = await openTestDatabase(path: path);
+      final repo = repositoryFor(first);
+      final seeded = (await listsOf(repo)).single;
+      final removed = seeded.symbols[1];
+      okValue(await repo.removeSymbol(seeded.id, removed));
+      await repo.dispose();
+      await first.close();
+
+      final restored = (await reopenAndRead()).single.symbols;
+
+      expect(restored, isNot(contains(removed)));
+      expect(restored, [...seeded.symbols]..remove(removed));
+    });
+
     test('a deleted default list is not recreated', () async {
       final first = await openTestDatabase(path: path);
       final repo = repositoryFor(first);
