@@ -37,7 +37,7 @@ never assume. A check is "passing" only after it has actually run.
 5. **No business logic in widgets.** Widgets render state and dispatch intents. Validation, math, sorting and
    persistence live in domain/BLoC.
 6. **No hardcoded design values in screens.** Colours, text styles, spacing, radii, durations come from
-   `core/theme` (`AppColors`, `AppTypography`, `AppSpacing`, `TradingTheme` extension).
+   `core/theme` (`AppPalette`, `AppTypography`, `AppSpacing`, `TradingTheme` extension).
    The design is decided: **Ledger, font option A** (Fraunces for headings only, Inter for everything else and all
    numbers), light and dark. Tokens and usage are in `lib/core/CLAUDE.md`. Don't redesign without the user's say-so.
 7. **Errors are values.** Repositories return `Result<T>` with a sealed `Failure`; never throw across a layer
@@ -59,6 +59,14 @@ never assume. A check is "passing" only after it has actually run.
 14. **Scope rule.** Add something beyond the four required features only if it strengthens a stated assessment
     criterion or removes reviewer friction, and only after the mandatory features and their tests are done.
     Out of scope for this deadline: charts/sparklines, auth, backend, AI, learning hub.
+    **Decided additions (2026-12-09):** a Home dashboard (built after the four features) and navigation **B**:
+    four destinations **Home / Watchlist / Markets / Portfolio**; Orders lives inside Portfolio.
+15. **Responsive and text-scale safe, on every screen.** Each screen works from a 320 dp phone to tablet and
+    desktop windows, in portrait and landscape, and with system text from small (0.85×) to large (2.0×).
+    Layout adapts at the breakpoints in `core/theme` (`AppBreakpoints`), never with fixed widths or device-type
+    checks: content keeps a readable max width on wide screens, and navigation becomes a rail from 600 dp.
+    Text never shrinks to fit; wrap, reflow or ellipsize instead. Design each screen this way from the start,
+    not as a retrofit. See `lib/core/CLAUDE.md` (Responsive layout) and `test/CLAUDE.md` (layout matrix).
 
 ## Dart style
 
@@ -126,7 +134,7 @@ docs/
 
 Zero brokerage/taxes · market always open · prices restart from seed on launch (live prices not persisted) ·
 feed pauses when app is backgrounded and refreshes on resume · NSE tick size ₹0.05 ·
-starting wallet is one constant `kStartingWalletPaise` (value pending decision: ₹1,00,000 proposed) ·
+starting wallet is one constant `kStartingWallet` = ₹1,00,000 (`Money(10000000)`) ·
 tick-rate presets Normal / Stress / Extreme = 1 / 5 / 10 per stock (10 / 50 / 100 total) ·
 default watchlist seeded only on first DB creation, never recreated after the user deletes it ·
-P&L sort is by absolute ₹ (desc) with symbol tie-break.
+P&L sort is by P&L in rupees, signed, highest first (gains above losses, so a row moves when it crosses zero), with a symbol tie-break.

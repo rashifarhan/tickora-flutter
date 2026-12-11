@@ -7,15 +7,15 @@ Code here is used by every feature. It must not import anything from `lib/featur
 ```
 core/
   money/        Money value object, Bps (basis points), rounding, formatting
-  result/       Result<T>, sealed Failure hierarchy
+  result/       Result<T> (sealed Ok/Err), Failure base class
   database/     AppDatabase (open, onConfigure, onCreate, migrations), table/column constants
   storage/      PreferencesStore wrapper over shared_preferences
-  theme/        AppTheme, AppColors, AppTypography, AppSpacing, AppRadii, AppDurations, TradingTheme
+  theme/        AppTheme, AppPalette (colour tokens), AppTypography, AppSpacing, AppRadii, AppDurations, TradingTheme
   widgets/      design-system widgets only (AppButton, AppEmptyState, AppErrorView, PriceText, ChangeBadge…)
   logging/      AppLogger
   clock/        Clock abstraction (inject; never call DateTime.now() in domain/data)
   constants/    StockCatalog — the single const list of the 10 symbols, company names, seed prices;
-                kStartingWalletPaise; TickRatePreset (normal 1 / stress 5 / extreme 10 per stock)
+                kStartingWallet, kTickSize, kMaxOrderQuantity; TickRatePreset (normal 1 / stress 5 / extreme 10 per stock)
   strings/      AppStrings (all UI copy), Glossary (term → plain-language explanation)
 ```
 
@@ -34,7 +34,9 @@ core/
 
 - `Money` wraps an `int paise`. Arithmetic: `+`, `-`, `* int qty`, comparison. No `Money * double`.
 - Division and ratios go through **one** helper: `divideRounded(numerator, denominator)` using
-  round-half-up away from zero. Guard `denominator == 0` and return zero or a `Failure`, never throw.
+  round-half-up away from zero. It returns 0 for a zero denominator and never throws; that default is for
+  display ratios (`Bps`) only. Anything that moves money validates its inputs first: `Money.proportion(part, whole)`
+  returns `null` unless `0 <= part <= whole` and `whole > 0`, and callers turn that into a `Failure`.
 - Percentages are `Bps` (int basis points): `changeBps = divideRounded(change * 10000, base)`.
   Display `Bps(125)` as `+1.25%`.
 - Average cost is **derived** (`costBasisPaise / quantity`, rounded) for display only; never stored.
@@ -47,8 +49,10 @@ core/
 ## Result and failures (`core/result`)
 
 - `sealed class Result<T>` with `Ok<T>` and `Err<T>(Failure)`.
-- `sealed class Failure` with feature-agnostic subtypes (`StorageFailure`, `NotFoundFailure`,
-  `ValidationFailure`). Feature-specific failures (e.g. `InsufficientFunds`) extend it in their feature's domain.
+- `abstract base class Failure` (not `sealed`: Dart forbids extending a sealed class from another library)
+  with feature-agnostic subtypes `StorageFailure` and `NotFoundFailure`. Each feature declares its own
+  `sealed` family on top of it in its domain (e.g. `sealed class OrderFailure extends Failure` with
+  `InsufficientFunds`, `InvalidQuantity`), and the UI switches exhaustively over that family.
 - Failures carry data, not UI strings. Presentation turns them into copy.
 
 ## Database (`core/database`)
@@ -88,25 +92,56 @@ These values are the tokens. Change them here and in `core/theme` together, neve
 | muted text | `#5E5A52` | `#ADA699` |
 | secondary text | `#4A463F` | `#C9C2B4` |
 | border | `#D9D2C3` | `#3A362F` |
+| input border (text fields; ≥ 3:1 on surface and background) | `#8C8578` | `#746D61` |
 | divider | `#E3DED2` | `#2E2B26` |
 | row divider | `#EFEBE2` | `#2A2722` |
 | segment / badge fill | `#E7E1D4` | `#26231F` |
+| neutral segment (unchanged share of the breadth bar; 3:1 on surface) | `#9A9488` | `#7A7468` |
 | accent | `#0F5C4C` | `#6CC4AA` |
+| onAccent (text on accent fill) | `#FFFFFF` | `#07211B` |
+| accentTint (selected wash, soft callouts) | `#E3EFEA` | `#1D332C` |
+| heroFill / onHeroFill (Home hero card) | `#0F5C4C` / `#FFFFFF` | `#134A3E` / `#F1ECE2` |
+| onHeroMuted / heroDivider (hero labels, rule) | `#CFE3DA` / `#FFFFFF` 20% | `#B9D3C8` / `#FFFFFF` 15% |
 | gain | `#127A4B` | `#4CC38A` |
 | loss | `#B3261E` | `#F2766B` |
 | flash gain bg | `#E4F2EA` | `#1B2E24` |
 | flash loss bg | `#FBE7E5` | `#36201D` |
 | colour-blind gain / loss | `#0B63CE` / `#C2410C` | `#5AA6FF` / `#FB923C` |
 
-The primary button is filled with ink and uses the background colour for its text, so it inverts in dark mode.
+**Refresh (decided 2026-12-09 from the user's mockups):** primary buttons and selected states (chips,
+segments such as Holdings/Orders) are filled **accent green** with `onAccent` text, so tappable things read as
+tappable. Only the bottom navigation keeps the platform's tinted indicator (`accentTint`).
+A selected Sell is filled with loss red. Home's account card is the **only** green card (`heroFill`; Portfolio's summary stays white so red/green P&L stays readable): total value, the overall change line, a
+rule, then virtual funds and holdings value inside it. Everything else on Home is a white card. Home's header is
+the `tickora.` wordmark. Home's market pulse is one calm row (`▲ 6 rising · 1 unchanged · 3 falling ▼`, tabular digits, opens
+Markets); the proportional bar lives only on Markets, where watching movement is the point. Screen headers put
+"● Simulated market" under the title (`SimulatedLabel`), with help (glossary) and Settings icons on the right.
 On the loss/sell fill in dark mode, use dark text (`#1A0A08`), not white.
 
 **Shape and components**
 - Pills (radius 999) for chips, segmented Buy/Sell, primary buttons and badges. Radius 20 for cards and list
   groups, 12 for inputs. Rows sit inside a rounded card group, not edge to edge.
-- `SimulatedBadge` is a pill in the segment fill with an accent dot. `InfoButton` is a 15px outline ⓘ inside a 44px target.
-- Watchlist editing borrows Signal's pattern: − to remove, ≡ drag handle, Undo bar.
+- `SimulatedLabel` (accent dot + accent text in an accent-tint pill, under the title) marks every screen; `SimulatedBadge`, a pill in the
+  segment fill with an accent dot, is for inline notices only; don't repeat the header pill inside a card. `InfoButton` is a 15px outline ⓘ inside a 44px target.
+- Watchlist editing borrows Signal's pattern behind an **Edit** toggle: rows stay clean until Edit reveals
+  − to remove and ≡ drag handles; Undo bar on removal. Lists switch with chips.
 - Spacing scale: 4, 8, 12, 16, 20, 24, 32.
+
+## Responsive layout (`core/theme/app_breakpoints.dart`, shared shell)
+
+- Breakpoints follow Material window size classes on the **available width** (`MediaQuery.sizeOf` or
+  `LayoutBuilder`), never on device type or platform: **compact** < 600 dp, **medium** 600–839 dp,
+  **expanded** ≥ 840 dp. Names and values live only in `AppBreakpoints`.
+- Navigation: bottom `NavigationBar` when compact; `NavigationRail` (labels always visible) when medium or
+  expanded. The same destinations and order in both.
+- Content width: lists, forms and the ticket are centred and capped at `AppBreakpoints.contentMaxWidth`
+  (720 dp) so rows never stretch across a desktop window. Optional two-pane (list + detail) only at expanded,
+  only after the mandatory features, and only if it adds value.
+- Landscape and short heights: forms and the ticket scroll; the submit action stays reachable above the keyboard.
+- Text scale: support 0.85× to 2.0×. Never clamp or override `TextScaler`. At large scale, reflow
+  (stack the label above the value, let rows grow taller) instead of shrinking. `FittedBox` is allowed only for
+  a single numeric value that would otherwise clip, never for labels or body copy.
+- No fixed heights on anything that contains text. Fixed sizes are allowed only for icons, dots and dividers.
 
 ## Theme (`core/theme`)
 
@@ -124,7 +159,8 @@ On the loss/sell fill in dark mode, use dark text (`#1A0A08`), not white.
 ## Shared widgets (`core/widgets`)
 
 - Only generic, feature-agnostic widgets. If it knows what a holding or watchlist is, it belongs in a feature.
-- Must work at text scale 2.0 without overflow (ellipsis / `FittedBox` on numbers).
+- Must work at 320 dp to desktop widths and text scale 0.85×–2.0× without overflow (reflow or ellipsis;
+  `FittedBox` only on a lone number).
 - Guidance widgets live here and are reused everywhere: `InfoButton` (ⓘ, ≥44px target, semantic label),
   `TermExplanationSheet` (bottom sheet fed by `Glossary`), `ContextualHint` (dismissible, hidden when guidance
   is off), `SimulatedBadge` ("Simulated market · Virtual funds").

@@ -19,6 +19,10 @@ New state is published only after commit. Never navigate to confirmation unless 
      `qty -= q`, `costBasis -= removedCost`; delete the row when qty hits 0;
    - insert `trade_order` with `client_order_id` (UNIQUE), side, qty, price, value, realized P&L (sell), UTC ms.
 4. Commit → emit updated wallet/holdings/orders streams → return `Ok(order)`.
+   A rules rejection the user can act on (not enough funds or shares, market paused) writes only a
+   `rejected_order` row (schema v2) in the same transaction, then returns `Err(OrderRejected(rejected))`
+   so the ticket can open the "Order not placed" result by id. Guards (invalid quantity, unknown symbol,
+   duplicate) and storage errors record nothing and stay inline on the ticket.
 5. Any exception → rollback → `Err(StorageFailure | DuplicateOrder | …)`. Log it; never rethrow to UI.
 
 ## Ticket BLoC
@@ -31,9 +35,14 @@ New state is published only after commit. Never navigate to confirmation unless 
 - `OrderSubmitted` uses the `droppable()` transformer; the button is disabled while submitting as well.
 - Validation messages (inline under the field): empty, not a whole number, zero, negative, above max,
   insufficient funds (show shortfall), insufficient shares (show held), no holding to sell.
-- Helper text: "Max buyable: N" (Buy) / "You hold: N" (Sell).
-- **Wallet-impact preview**, always visible and live: price per share, quantity (whole shares), estimated
-  total, virtual funds now → after (Buy) or shares held now → after and proceeds (Sell). Labelled "Simulated order".
+- Quantity is a − field + stepper with a **Max** action; `QuantityLimits` (domain) decides the max (Buy: whole
+  shares the funds pay for; Sell: shares held; both capped at `kMaxOrderQuantity`) and the step bounds.
+- **Grouping (decided 2026-12-10):** inputs (side toggle, stepper, Max) sit on the page like a form; every
+  money effect sits in **one white card** under them, always visible and live. Buy: available virtual funds,
+  estimated order value, remaining virtual funds, maximum you can buy. Sell: shares you own now → after,
+  estimated proceeds, virtual funds after the sale. The price per share is the header's big live price, so the
+  card does not repeat it or the quantity. The screen's simulated pill marks it as simulated, so the card has no
+  badge. The submit pill names the action ("Buy 10 shares"): green for Buy, loss fill for Sell.
   The note says the final price is the one at submission. Every number comes from the same quote and `Money` math.
 - Error copy comes from `AppStrings` and is actionable (shortfall / held quantity / "price changed, review the estimate").
 - If validation flips because of a tick while the user is editing, show the "price changed" notice once; don't spam.
