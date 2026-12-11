@@ -33,7 +33,8 @@ The caption timeline is in [`walkthrough/captions.md`](walkthrough/captions.md).
 | 4. Holdings | Quantity, average cost, live price, current value and P&L (₹ and %) per holding, plus totals that always equal the sum of the rows. Sort by P&L, current value or symbol. |
 | Orders | Full history (executed and rejected), newest first, with All / Buy / Sell filters and a detail screen per order. |
 | Home | Account value, market pulse, a watchlist preview and recent orders. |
-| Settings | Theme (dark by default, light, or follow the device), colour-blind-safe gain/loss colours, beginner guidance, reset demo data, and Feed diagnostics. |
+| Settings | Theme: dark by default, light, or follow the device. |
+| Feed diagnostics | Opened from Markets: configured and measured tick rate, feed instances and subscribers, rate presets, pause and resume. |
 
 ## Requirement → evidence matrix
 
