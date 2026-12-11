@@ -1,7 +1,7 @@
 import 'dart:ui';
 
-/// The Ledger colour tokens for one brightness. Values mirror the table in
-/// `lib/core/CLAUDE.md`; change both together.
+/// The Ledger colour tokens for one brightness. Screens read colours only
+/// through the theme, so this is the one place a colour value changes.
 final class AppPalette {
   const AppPalette({
     required this.background,
