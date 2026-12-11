@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tickora/app/router/app_routes.dart';
 import 'package:tickora/core/constants/stock_catalog.dart';
 import 'package:tickora/core/constants/stock_info.dart';
 import 'package:tickora/core/market/feed_status.dart';
@@ -113,6 +114,42 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ticket INFY'), findsOneWidget);
+  });
+
+  testWidgets('rows keep updating after the list is scrolled', (tester) async {
+    final market = startMarket();
+    await pumpMarketsScreen(tester, market);
+    await tester.scrollUntilVisible(find.text('AXISBANK'), 100);
+
+    market.setPrice('AXISBANK', const Money(112690));
+    await deliver(tester);
+    expect(find.text('₹1,126.90'), findsOneWidget);
+
+    market.setPrice('AXISBANK', const Money(112680));
+    await deliver(tester);
+    expect(find.text('₹1,126.80'), findsOneWidget);
+    expect(find.text('₹1,126.90'), findsNothing);
+  });
+
+  testWidgets('coming back to Markets shows the price that ticked while away', (
+    tester,
+  ) async {
+    final market = startMarket();
+    final router = await pumpMarketsScreen(tester, market);
+    expect(find.text('₹3,839.35'), findsOneWidget);
+
+    // `go` replaces the page, so Markets is disposed while away and rebuilt.
+    router.go(AppRoutes.tradeFor('TCS'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MarketRow), findsNothing);
+    market.setPrice('TCS', const Money(384000));
+    await deliver(tester);
+
+    router.go(AppRoutes.markets);
+    await tester.pumpAndSettle();
+
+    expect(find.text('₹3,840.00'), findsOneWidget);
+    expect(find.text('₹3,839.35'), findsNothing);
   });
 
   testWidgets('a paused feed shows a notice that resumes it', (tester) async {
