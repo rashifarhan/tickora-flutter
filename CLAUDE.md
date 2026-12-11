@@ -126,8 +126,9 @@ docs/
 ```
 
 - ADR format: context → alternatives → decision → reasons → consequences/limits. Short; must match the code.
-- README has a **requirement → evidence matrix**: each assignment requirement/scenario → test file(s),
-  code location, walkthrough timestamp. Update it in the same PR that adds the evidence.
+- `docs/evidence.md` has the full **requirement → evidence matrix**: each assignment requirement/scenario → test
+  file(s), code location, walkthrough timestamp. The README keeps it short (a few points per section, one row per
+  feature) and links there. Update both in the same PR that adds the evidence.
 - README lists tested platforms and known limitations honestly (planned vs verified).
 
 ## Assumptions (keep README in sync)
