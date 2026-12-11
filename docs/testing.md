@@ -25,8 +25,8 @@ every pull request. The integration tests need a device or simulator, so they ru
   file when a test reopens it), not mocks. Mocks (`mocktail`) are only used at repository interfaces in BLoC and
   widget tests.
 - **Exact paise.** Money assertions compare `int` paise, not formatted strings (except in formatter tests).
-- **One behaviour per test**, named as a sentence after the scenario it proves. The README's evidence matrix quotes
-  these names.
+- **One behaviour per test**, named as a sentence after the scenario it proves. The evidence matrix in
+  [`evidence.md`](evidence.md) quotes these names.
 
 Shared helpers live in `test/helpers/`: `FakeClock`, `FakeMarketRepository`, `openTestDatabase()` and the
 layout matrix driver.

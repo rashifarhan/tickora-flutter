@@ -38,6 +38,6 @@ Shared fakes and builders live in `test/helpers/` (`FakeClock`, `FakeMarketRepos
 
 ## Evidence matrix
 
-Every test that proves an assignment scenario is listed in the README's requirement → evidence matrix
+Every test that proves an assignment scenario is listed in the requirement → evidence matrix, `docs/evidence.md`
 (requirement, test path, code path, video timestamp). Adding or renaming such a test means updating that row
 in the same PR. Name these tests after the scenario they prove.
