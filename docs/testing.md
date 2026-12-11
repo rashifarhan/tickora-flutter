@@ -49,6 +49,7 @@ layout matrix driver.
 
 ## What is not covered by automated tests
 
-- Frame timings under load: see [`performance.md`](performance.md) (profile run pending).
+- Frame timings under load: not measured by a test; the design and how to profile it are in
+  [`performance.md`](performance.md).
 - Running on Android, macOS, Windows or Linux devices: only the iOS simulator has been used for manual and
   integration runs (see README, Tested platforms).

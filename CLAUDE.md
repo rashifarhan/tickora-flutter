@@ -51,7 +51,7 @@ never assume. A check is "passing" only after it has actually run.
 10. **`flutter pub get && flutter run` must work on a fresh clone** on Android, iOS and macOS (Windows and Linux via
     sqflite ffi). Never add a step that needs manual setup.
 11. **No unproven claims.** README, docs, commit messages and UI never state a performance number, coverage figure
-    or capability that was not measured or tested. Write "Pending" until measured. No fake badges.
+    or capability that was not measured or tested. Leave out any figure that was not measured. No fake badges.
 12. **Always clearly simulated.** "Simulated market" and "Virtual funds" must be visible on the relevant
     screens. Neutral language only: no recommendations, profit promises, streaks or urgency to trade.
 13. **Guidance is presentation only.** Beginner guidance (ⓘ hints, glossary, welcome card) never changes trading
@@ -119,7 +119,7 @@ never assume. A check is "passing" only after it has actually run.
 ```
 docs/
   architecture.md       layers, data flow diagram, single feed
-  performance.md        device, OS, build mode, rate, duration, frame timings; real numbers or "Pending"
+  performance.md        device, OS, build mode, rate, duration, frame timings; real numbers only; leave out what was not measured
   testing.md            how to run, what each suite proves
   adr/001-state-management.md  002-market-data-architecture.md
       003-money-representation.md  004-local-persistence.md

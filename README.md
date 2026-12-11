@@ -50,4 +50,5 @@ More in [`docs/architecture.md`](docs/architecture.md), [`docs/testing.md`](docs
 - **iOS simulator:** every feature checked by hand, and the end-to-end test passes.
 - **Android:** the debug APK builds in CI, but it has not been run on a device.
 - **macOS, Windows, Linux:** the code supports them, but they have not been run. Web is not supported.
-- **Performance:** not yet measured in profile mode on a real device (Pending).
+- **Smooth under load:** the feed publishes at most one update per frame and only the ticked row rebuilds (tested).
+  On the iOS simulator (debug build) the Extreme preset delivered about 96 ticks/s from one feed. No frame-time figures are claimed.
