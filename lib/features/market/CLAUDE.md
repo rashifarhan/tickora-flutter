@@ -66,5 +66,5 @@ MockMarketFeed (data)  --Tick-->  MarketRepositoryImpl  --MarketSnapshot (≤ 1 
   - 100/s optional extreme: all ten stocks held, tab switching, scrolling;
   - lifecycle: background/resume and repeated navigation; feed instances stay 1, subscribers don't grow.
 - Record device, OS, refresh rate, build mode, duration, measured throughput, UI/raster frame times and slow
-  frames, plus a DevTools screenshot. Write "Pending" until measured; targets are not results.
+  frames, plus a DevTools screenshot. Leave out figures that were not measured; targets are not results.
 - Navigating away and back shows current prices immediately.

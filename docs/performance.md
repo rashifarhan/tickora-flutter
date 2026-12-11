@@ -1,7 +1,7 @@
 # Performance
 
-Status: **profile measurements Pending.** No frame-time figures are claimed until a profile build has been
-measured on a physical device.
+How the app stays smooth while prices tick, and how to profile it. No frame-time figures are claimed: frame times
+were not measured in a profile build.
 
 ## What the design does for performance
 
@@ -15,7 +15,7 @@ These are design facts with tests, not measurements:
 - No isolates: the feed and snapshot work are a few map updates per tick for 10 stocks. This should be revisited
   only if profiling shows main-isolate time from the feed.
 
-## Method (to be run)
+## How to profile it
 
 Build: `flutter run --profile` on a named physical device, DevTools Performance view open, Feed diagnostics showing
 configured rate, measured rate, feed instances and subscribers. 30–60 s per scenario.
@@ -27,19 +27,10 @@ configured rate, measured rate, feed instances and subscribers. 30–60 s per sc
 | Optional extreme | 100 ticks/s (Extreme) | All ten stocks held, switch tabs, scroll |
 | Lifecycle | any | Background and resume, repeated navigation; feed instances stay 1, subscribers do not grow |
 
-Record for each: device, OS version, display refresh rate, build mode, duration, measured ticks/s, UI and raster
-frame times (average and worst), number of slow frames, and a DevTools screenshot.
+To measure, record for each: device, OS version, display refresh rate, build mode, duration, measured ticks/s,
+UI and raster frame times (average and worst), number of slow frames, and a DevTools screenshot.
 
-## Results
-
-| Scenario | Device / OS | Build | Measured ticks/s | UI / raster frame time | Slow frames |
-|---|---|---|---|---|---|
-| Baseline | Pending | profile | Pending | Pending | Pending |
-| Required stress (50/s) | Pending | profile | Pending | Pending | Pending |
-| Optional extreme (100/s) | Pending | profile | Pending | Pending | Pending |
-| Lifecycle | Pending | profile | Pending | Pending | Pending |
-
-## Observation (not a profile measurement)
+## Observation on the simulator (not a profile measurement)
 
 On 2026-12-10, during a manual check on the **iPhone 17 Pro simulator (iOS 26.5) with a debug build**, Feed
 diagnostics on Extreme (configured 100 ticks/s) showed a measured rate of about **96 ticks/s** with **1 feed

@@ -49,5 +49,5 @@ sequences.
 - Prices are not realistic market data and restart from the seed on every launch (a documented assumption).
 - At most one snapshot per frame means a stock that ticks twice inside 16 ms shows only the later price. That is
   intended: the earlier one would never have been visible.
-- The feed runs on the main isolate. That has not yet been measured in a profile build; the decision should be
-  revisited if profiling shows feed work on the UI thread (see `docs/performance.md`).
+- The feed runs on the main isolate. For 10 stocks that is a few map updates per tick; if profiling ever shows
+  feed work on the UI thread, move the feed to an isolate (see `docs/performance.md`).
